@@ -1,9 +1,8 @@
 ---
 title: Default function arguments
-description: ''
+description: ""
 weight: 7
 ---
-
 
 In Rust, all function arguments are required—there are no default arguments. However, for R packages, having default arguments is essential for creating ergonomic and user-friendly APIs. The `#[extendr]` macro provides the `default` parameter allowing you to specify default values that will be added to the generated R wrapper functions.
 
@@ -11,7 +10,7 @@ In Rust, all function arguments are required—there are no default arguments. H
 
 The `default` attribute is applied to individual function arguments using the syntax `#[extendr(default = "value")]`. The value you provide is a string that will be inserted directly into the generated R function signature. This means you can use any valid R expression as a default value.
 
-``` rust
+```rust
 #[extendr]
 fn my_function(#[extendr(default = "NULL")] x: Robj) {
     // function body

@@ -45,7 +45,6 @@ The build pipeline:
 ├── static/            # Compiled CSS, JS, assets
 ├── bun.lock           # Pinned dependency versions
 ├── package.json       # Bun project manifest
-├── packages/          # Example R packages built with extendr
 └── scripts/           # R scripts
 ```
 

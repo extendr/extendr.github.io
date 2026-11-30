@@ -4,18 +4,13 @@ description: ""
 weight: 6
 ---
 
-```{r}
-#| echo: false
-library(examples)
-```
-
 When returning structured data from Rust to R, named lists are often the most natural representation. The `IntoList` derive macro converts Rust structs into R lists where each field becomes a named element.
 
 ## Basic Usage
 
 Derive `IntoList` on a struct to convert it into a named R list. Each field is converted to an `Robj` and assembled into a named list. This approach has some overhead but provides a straightforward way to return structured results. Note that this creates a one-way conversion—there is no built-in method to convert the list back into the Rust struct. For stateful objects that need methods, use `#[extendr]` on an `impl` block with external pointers instead. See [IntoList vs External Pointers](#intolist-vs-external-pointers) below for additional details.
 
-```{.rust}
+```{extendrsrc person}
 #[derive(IntoList)]
 struct Person {
     name: String,
@@ -37,7 +32,7 @@ The field names become element names in the resulting list:
 create_person()
 ```
 
-```{.rust}
+```{extendrsrc analysis}
 #[derive(IntoList)]
 struct Analysis {
     id: i32,
@@ -65,7 +60,7 @@ Any type that can be converted into an `Robj` can be used as a field. If a field
 
 Not all types in Rust can be converted to R. Skip serializing these fields by using `#[into_list(ignore)]`:
 
-```{.rust}
+```{extendrsrc config}
 #[derive(IntoList)]
 struct Config {
     setting: String,
@@ -101,7 +96,7 @@ config$internal_cache
 
 The `#[extendr]` macro creates a reference to the Rust struct itself. This can then be used to pass the Rust struct from function to function.
 
-```{.rust}
+```{extendrsrc counter}
 #[extendr]
 struct StatefulCounter {
     count: i32,

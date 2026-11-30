@@ -1,9 +1,8 @@
 ---
-title: Rust Structs to Lists
-description: ''
+title: "Rust Structs to Lists"
+description: ""
 weight: 6
 ---
-
 
 When returning structured data from Rust to R, named lists are often the most natural representation. The `IntoList` derive macro converts Rust structs into R lists where each field becomes a named element.
 

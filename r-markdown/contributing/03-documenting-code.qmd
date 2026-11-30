@@ -60,8 +60,9 @@ following the conventions recommended by the [tidyverse style guide](https://sty
 - Internal functions should include roxygen comments if their use in rextendr is 
   fairly complex, important, and not easy to discern. Simple helper functions do
   not need to be documented.
-- In online guides, add the runnable Rust code to the `packages/examples/`
-  crate (or `packages/heck/` for the case-converter walkthrough) and call the
-  generated R wrappers from `{r}` chunks after `library(examples)` /
-  `library(heck)`. Show the Rust source with display-only `{.rust}` blocks.
-  See `development/serde-integration.qmd` for a worked example to emulate.
+- In online guides, write runnable Rust code in `{extendrsrc}` chunks and call
+  the generated R functions from `{r}` chunks. Put shared code (structs,
+  `use` statements) in an `eval = FALSE` chunk and include it with
+  `preamble = "<label>"`. Use display-only `{.rust}` blocks only for code that
+  is meant to fail. See `development/serde-integration.qmd` for a worked
+  example to emulate.

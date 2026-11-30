@@ -1,9 +1,8 @@
 ---
-title: Using Rust types in R
-description: ''
+title: "Using Rust types in R"
+description: ""
 weight: 4
 ---
-
 
 The `#[extendr]` attribute macro is how Rust types are made available to R.
 This chapter covers how to use it on structs, enums, and impl blocks.
@@ -34,7 +33,7 @@ handle that case.
 Without `#[extendr]` on the type itself, trying to return it from a function
 results in a compilation error:
 
-``` rust
+```{.rust}
 #[derive(Debug)]
 enum Shape {
     Triangle,
@@ -54,30 +53,31 @@ fn make_shape(shape: &str) -> Shape {
     }
 }
 ```
-
-    error[E0277]: the trait bound `Shape: ToVectorValue` is not satisfied
-      --> src/lib.rs:11:1
-       |
-    11 | #[extendr]
-       | ^^^^^^^^^^ unsatisfied trait bound
-       |
-    help: the trait `ToVectorValue` is not implemented for `Shape`
-      --> src/lib.rs:4:1
-       |
-     4 | enum Shape {
-       | ^^^^^^^^^^
-       = help: the following other types implement trait `ToVectorValue`:
-                 &&str
-                 &(f64, f64)
-                 &Rbool
-                 &Rcplx
-                 &Rfloat
-                 &Rint
-                 &String
-                 &bool
-               and 48 others
-       = note: required for `extendr_api::Robj` to implement `From<Shape>`
-       = note: this error originates in the attribute macro `extendr` (in Nightly builds, run with -Z macro-backtrace for more info)
+```
+error[E0277]: the trait bound `Shape: ToVectorValue` is not satisfied
+  --> src/lib.rs:11:1
+   |
+11 | #[extendr]
+   | ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `ToVectorValue` is not implemented for `Shape`
+  --> src/lib.rs:4:1
+   |
+ 4 | enum Shape {
+   | ^^^^^^^^^^
+   = help: the following other types implement trait `ToVectorValue`:
+             &&str
+             &(f64, f64)
+             &Rbool
+             &Rcplx
+             &Rfloat
+             &Rint
+             &String
+             &bool
+           and 48 others
+   = note: required for `extendr_api::Robj` to implement `From<Shape>`
+   = note: this error originates in the attribute macro `extendr` (in Nightly builds, run with -Z macro-backtrace for more info)
+```
 
 Adding `#[extendr]` to the enum itself generates the necessary `From`/`TryFrom`
 implementations between the type and `Robj`, making it returnable to R:
@@ -145,7 +145,7 @@ a `&str` and returns an enum variant. Now that the enum has an `impl` block
 with the `#[extendr]` attribute macro, it can be exported to R by inclusion in
 the `extendr_module! {}` macro.
 
-``` rust
+```rust
 extendr_module! {
     mod hellorust;
     impl Shape;
@@ -172,15 +172,13 @@ as.list(Shape)
 ``` output
 $n_coords
 function () 
-.Call(wrap__Shape__n_coords, self)
-<bytecode: 0x000001bcf5f7b270>
-<environment: namespace:examples>
+.Call("wrap__Shape__n_coords", self, PACKAGE = "rextendr2")
+<environment: 0x000001c6920930e0>
 
 $new
 function (x) 
-.Call(wrap__Shape__new, x)
-<bytecode: 0x000001bcf5f7b0e8>
-<environment: namespace:examples>
+.Call("wrap__Shape__new", x, PACKAGE = "rextendr2")
+<environment: 0x000001c6920930e0>
 ```
 
 Calling the `new()` method instantiates a new enum variant.
@@ -191,7 +189,7 @@ tri
 ```
 
 ``` output
-<pointer: 0x000001bcf3dfff50>
+<pointer: 0x000001c690cfa3f0>
 attr(,"class")
 [1] "Shape"
 ```
@@ -217,11 +215,10 @@ attributes when using the `$` syntax. This is very handy to define when making
 an impl a core part of your package.
 
 ``` r
-.DollarNames.Shape = function(env, pattern = "") {
+.DollarNames.Shape <- function(env, pattern = "") {
   ls(Shape, pattern = pattern)
 }
 ```
-
 {% </callout> %}
 
 ### `impl` ownership
@@ -242,7 +239,7 @@ owned version of the impl as an input. For example, trying to define a function
 that subtracts an integer from the `n_coords()` output like below returns a
 compiler error:
 
-``` rust
+```{.rust}
 #[extendr]
 #[derive(Debug)]
 enum Shape {
@@ -279,22 +276,23 @@ fn subtract_coord(x: Shape, n: i32) -> i32 {
     (x.n_coords() as i32) - n
 }
 ```
-
-    error[E0277]: the trait bound `Shape: TryFrom<...>` is not satisfied
-      --> src/lib.rs:33:1
-       |
-    33 | #[extendr]
-       | ^^^^^^^^^^ unsatisfied trait bound
-       |
-    help: the trait `From<&extendr_api::Robj>` is not implemented for `Shape`
-      --> src/lib.rs:4:1
-       |
-     4 | enum Shape {
-       | ^^^^^^^^^^
-       = note: required for `&extendr_api::Robj` to implement `Into<Shape>`
-       = note: required for `Shape` to implement `TryFrom<&Robj>`
-       = note: required for `&extendr_api::Robj` to implement `TryInto<Shape>`
-       = note: the full name for the type has been written to 
+```
+error[E0277]: the trait bound `Shape: TryFrom<...>` is not satisfied
+  --> src/lib.rs:33:1
+   |
+33 | #[extendr]
+   | ^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `From<&extendr_api::Robj>` is not implemented for `Shape`
+  --> src/lib.rs:4:1
+   |
+ 4 | enum Shape {
+   | ^^^^^^^^^^
+   = note: required for `&extendr_api::Robj` to implement `Into<Shape>`
+   = note: required for `Shape` to implement `TryFrom<&Robj>`
+   = note: required for `&extendr_api::Robj` to implement `TryInto<Shape>`
+   = note: the full name for the type has been written to 
+```
 
 In this case, we can take a reference to `&Shape` instead since the struct is owned by R now.
 

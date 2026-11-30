@@ -16,11 +16,6 @@ may also want to consult the section on
 in the official Rust reference manual.
 {% </callout> %}
 
-```{r}
-#| include: false
-library(examples)
-```
-
 ## Exporting `impl` blocks
 
 The `#[extendr]` macro works with inherent implementations on a type such as
@@ -87,7 +82,7 @@ help: the trait `ToVectorValue` is not implemented for `Shape`
 Adding `#[extendr]` to the enum itself generates the necessary `From`/`TryFrom`
 implementations between the type and `Robj`, making it returnable to R:
 
-```{.rust}
+```{extendrsrc shape_fn}
 #[derive(Debug)]
 #[extendr]
 enum Shape {
@@ -111,7 +106,7 @@ fn make_shape(shape: &str) -> Shape {
 
 It is also possible to add methods to structs/enums and their instances:
 
-```{.rust}
+```{extendrsrc shape_impl}
 #[derive(Debug)]
 #[extendr]
 enum Shape {
@@ -295,7 +290,7 @@ package is a good real-world example: it wraps `toml_edit::DocumentMut` in a
 
 As a simplified illustration:
 
-```{.rust}
+```{extendrsrc wrapper}
 // Pretend `Inner` comes from a third-party crate we don't own.
 #[derive(Debug, Clone)]
 struct Inner(i32);
@@ -339,7 +334,7 @@ package is a good example of this in practice.
 The `///` prefix is Rust's item-level doc comment syntax. Tags follow standard
 Roxygen2 conventions: `@param`, `@return`, `@details`, `@examples`, and so on.
 
-```{.rust}
+```{extendrsrc counter}
 #[extendr]
 #[derive(Debug, Clone)]
 struct Counter(i32);
