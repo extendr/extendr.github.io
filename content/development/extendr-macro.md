@@ -4,36 +4,33 @@ description: ""
 weight: 4
 ---
 
-The `#[extendr]` attribute macro is how Rust types are made available to R.
-This chapter covers how to use it on structs, enums, and impl blocks.
+The `#[extendr]` attribute macro is how Rust types are made available to R. This
+chapter covers how to use it on structs, enums, and impl blocks.
 
-{% <callout> %}
-If you would like to learn more about Rust macros, check The Book,
-specifically
-[Part 5 of Ch. 20](https://doc.rust-lang.org/book/ch20-05-macros.html). You
-may also want to consult the section on
-[procedural macros](https://doc.rust-lang.org/reference/procedural-macros.html)
-in the official Rust reference manual.
-{% </callout> %}
+{% <callout> %} If you would like to learn more about Rust macros, check The
+Book, specifically [Part 5 of Ch.
+20](https://doc.rust-lang.org/book/ch20-05-macros.html). You may also want to
+consult the section on [procedural
+macros](https://doc.rust-lang.org/reference/procedural-macros.html) in the
+official Rust reference manual. {% </callout> %}
 
 ## Exporting `impl` blocks
 
-The `#[extendr]` macro works with inherent implementations on a type such as
-an `enum` or a `struct`. extendr *does not* support using `#[extendr]` on
-trait impls.
+The `#[extendr]` macro works with inherent implementations on a type such as an
+`enum` or a `struct`. extendr *does not* support using `#[extendr]` on trait
+impls.
 
-{% <callout> %}
-You can only add an inherent implementation on a type that you own and not one
-provided by a third-party crate. Doing so would violate the [orphan
+{% <callout> %} You can only add an inherent implementation on a type that you
+own and not one provided by a third-party crate. Doing so would violate the
+[orphan
 rules](https://github.com/Ixrec/rust-orphan-rules?tab=readme-ov-file#what-are-the-orphan-rules).
-See [Wrapping third-party types](#wrapping-third-party-types) for how to
-handle that case.
-{% </callout> %}
+See [Wrapping third-party types](#wrapping-third-party-types) for how to handle
+that case. {% </callout> %}
 
 Without `#[extendr]` on the type itself, trying to return it from a function
 results in a compilation error:
 
-```{.rust}
+```rust
 #[derive(Debug)]
 enum Shape {
     Triangle,
@@ -140,10 +137,10 @@ impl Shape {
 ```
 
 In this example two new methods are added to the `Shape` enum. The first,
-`new()`, is like the `make_shape()` function that was shown earlier: it takes
-a `&str` and returns an enum variant. Now that the enum has an `impl` block
-with the `#[extendr]` attribute macro, it can be exported to R by inclusion in
-the `extendr_module! {}` macro.
+`new()`, is like the `make_shape()` function that was shown earlier: it takes a
+`&str` and returns an enum variant. Now that the enum has an `impl` block with
+the `#[extendr]` attribute macro, it can be exported to R by inclusion in the
+`extendr_module! {}` macro.
 
 ```rust
 extendr_module! {
@@ -152,9 +149,8 @@ extendr_module! {
 }
 ```
 
-{% <callout type="warning"> %}
-You can only have **one** `#[extendr]` impl block per type per module.
-{% </callout> %}
+{% <callout type="warning"> %} You can only have **one** `#[extendr]` impl block
+per type per module. {% </callout> %}
 
 Doing so creates an environment in your package called `Shape`. The environment
 contains all of the methods that are available to you.
@@ -173,12 +169,12 @@ as.list(Shape)
 $n_coords
 function () 
 .Call("wrap__Shape__n_coords", self, PACKAGE = "rextendr2")
-<environment: 0x000001c6920930e0>
+<environment: 0x000001b9d5123690>
 
 $new
 function (x) 
 .Call("wrap__Shape__new", x, PACKAGE = "rextendr2")
-<environment: 0x000001c6920930e0>
+<environment: 0x000001b9d5123690>
 ```
 
 Calling the `new()` method instantiates a new enum variant.
@@ -189,7 +185,7 @@ tri
 ```
 
 ``` output
-<pointer: 0x000001c690cfa3f0>
+<pointer: 0x000001b9d47ffc80>
 attr(,"class")
 [1] "Shape"
 ```
@@ -197,7 +193,7 @@ attr(,"class")
 The newly made `tri` object is an [external
 pointer](https://cran.r-project.org/doc/manuals/R-exts.html#External-pointers-and-weak-references)
 to the `Shape` enum in Rust. This pointer has the same methods as the Shape
-environment—though they cannot be seen in the same way. For example you can
+environment---though they cannot be seen in the same way. For example you can
 run the `n_coords()` method on the newly created object.
 
 ``` r
@@ -208,11 +204,10 @@ tri$n_coords()
 [1] 3
 ```
 
-{% <callout type="tip"> %}
-To make the methods visible to the `Shape` class you can define a
-`.DollarNames` method which will allow you to preview the methods and
-attributes when using the `$` syntax. This is very handy to define when making
-an impl a core part of your package.
+{% <callout type="tip"> %} To make the methods visible to the `Shape` class you
+can define a `.DollarNames` method which will allow you to preview the methods
+and attributes when using the `$` syntax. This is very handy to define when
+making an impl a core part of your package.
 
 ``` r
 .DollarNames.Shape <- function(env, pattern = "") {
@@ -224,10 +219,9 @@ an impl a core part of your package.
 ### `impl` ownership
 
 Adding the `#[extendr]` macro to an impl allows the struct or enum to be made
-available to R as an external pointer. Once you create an external pointer,
-that is then owned by R. So you can only get references to it or mutable
-references. If you need an owned version of the type, then you will need to
-clone it.
+available to R as an external pointer. Once you create an external pointer, that
+is then owned by R. So you can only get references to it or mutable references.
+If you need an owned version of the type, then you will need to clone it.
 
 ## Accessing exported `impl`s from Rust
 
@@ -239,7 +233,7 @@ owned version of the impl as an input. For example, trying to define a function
 that subtracts an integer from the `n_coords()` output like below returns a
 compiler error:
 
-```{.rust}
+```rust
 #[extendr]
 #[derive(Debug)]
 enum Shape {
@@ -294,12 +288,13 @@ help: the trait `From<&extendr_api::Robj>` is not implemented for `Shape`
    = note: the full name for the type has been written to 
 ```
 
-In this case, we can take a reference to `&Shape` instead since the struct is owned by R now.
+In this case, we can take a reference to `&Shape` instead since the struct is
+owned by R now.
 
 ## Wrapping third-party types
 
 Sometimes you want to expose a type from a third-party crate to R. Because you
-don't own that type, you cannot add `#[extendr]` directly to it—doing so would
+don't own that type, you cannot add `#[extendr]` directly to it---doing so would
 violate the orphan rules. The solution is a *newtype wrapper*: a struct you own
 that contains the foreign type as its only field.
 
@@ -343,17 +338,16 @@ w$value()
 [1] 42
 ```
 
-{% <callout type="tip"> %}
-Deriving `Clone` on your newtype wrapper is often necessary. Because R owns
-the external pointer, methods that produce a modified copy must clone the inner
-value and return the new wrapper rather than mutating in place.
-{% </callout> %}
+{% <callout type="tip"> %} Deriving `Clone` on your newtype wrapper is often
+necessary. Because R owns the external pointer, methods that produce a modified
+copy must clone the inner value and return the new wrapper rather than mutating
+in place. {% </callout> %}
 
 ## Documenting methods
 
 Methods on `#[extendr]` impl blocks can be documented with Roxygen-style `///`
-doc comments. These are picked up by `rextendr` when generating R wrappers,
-so the documentation surfaces in R's help system via `?`. The
+doc comments. These are picked up by `rextendr` when generating R wrappers, so
+the documentation surfaces in R's help system via `?`. The
 [`fiorefactor`](https://github.com/albersonmiranda/fiorefactor/blob/main/src/rust/src/leontief.rs)
 package is a good example of this in practice.
 

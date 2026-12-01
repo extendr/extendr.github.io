@@ -4,11 +4,18 @@ description: ""
 weight: 7
 ---
 
-In Rust, all function arguments are required—there are no default arguments. However, for R packages, having default arguments is essential for creating ergonomic and user-friendly APIs. The `#[extendr]` macro provides the `default` parameter allowing you to specify default values that will be added to the generated R wrapper functions.
+In Rust, all function arguments are required---there are no default arguments.
+However, for R packages, having default arguments is essential for creating
+ergonomic and user-friendly APIs. The `#[extendr]` macro provides the `default`
+parameter allowing you to specify default values that will be added to the
+generated R wrapper functions.
 
 ## The `default` attribute
 
-The `default` attribute is applied to individual function arguments using the syntax `#[extendr(default = "value")]`. The value you provide is a string that will be inserted directly into the generated R function signature. This means you can use any valid R expression as a default value.
+The `default` attribute is applied to individual function arguments using the
+syntax `#[extendr(default = "value")]`. The value you provide is a string that
+will be inserted directly into the generated R function signature. This means
+you can use any valid R expression as a default value.
 
 ```rust
 #[extendr]
@@ -21,7 +28,9 @@ This generates an R function with the signature `my_function(x = NULL)`.
 
 ## Basic examples
 
-Let's start with a simple function that checks if an argument is `NULL`. By setting the default to `"NULL"`, users can call the function without providing any arguments:
+Let's start with a simple function that checks if an argument is `NULL`. By
+setting the default to `"NULL"`, users can call the function without providing
+any arguments:
 
 ``` rust
 #[extendr]
@@ -30,7 +39,8 @@ fn check_default(#[extendr(default = "NULL")] x: Robj) -> bool {
 }
 ```
 
-Now you can call this function without any arguments, and it will use the default value:
+Now you can call this function without any arguments, and it will use the
+default value:
 
 ``` r
 check_default()
@@ -52,7 +62,8 @@ check_default(42)
 
 ## Working with logical defaults
 
-Default arguments work with any R type. Here's an example with a logical default value:
+Default arguments work with any R type. Here's an example with a logical default
+value:
 
 ``` rust
 #[extendr]
@@ -86,7 +97,9 @@ greet("Alice", loud = TRUE)
 
 ## Multiple defaults
 
-You can use multiple default arguments in a single function. Just remember that in R, arguments with defaults should typically come after required arguments for best practices:
+You can use multiple default arguments in a single function. Just remember that
+in R, arguments with defaults should typically come after required arguments for
+best practices:
 
 ``` rust
 #[extendr]
@@ -133,6 +146,9 @@ multiply(5.5, multiplier = 2.5, round_result = TRUE)
 
 ## Important notes
 
-- The value in `default = "..."` is inserted directly into the R function signature, so it must be valid R code
-- You can use any R expression, including function calls: `#[extendr(default = "getOption('my_option')")]`
-- The default values only affect the R wrapper—your Rust function still receives whatever value the R user provides (or the default if they don't)
+- The value in `default = "..."` is inserted directly into the R function
+  signature, so it must be valid R code
+- You can use any R expression, including function calls:
+  `#[extendr(default = "getOption('my_option')")]`
+- The default values only affect the R wrapper---your Rust function still
+  receives whatever value the R user provides (or the default if they don't)

@@ -4,11 +4,19 @@ description: ""
 weight: 6
 ---
 
-When returning structured data from Rust to R, named lists are often the most natural representation. The `IntoList` derive macro converts Rust structs into R lists where each field becomes a named element.
+When returning structured data from Rust to R, named lists are often the most
+natural representation. The `IntoList` derive macro converts Rust structs into R
+lists where each field becomes a named element.
 
 ## Basic Usage
 
-Derive `IntoList` on a struct to convert it into a named R list. Each field is converted to an `Robj` and assembled into a named list. This approach has some overhead but provides a straightforward way to return structured results. Note that this creates a one-way conversion—there is no built-in method to convert the list back into the Rust struct. For stateful objects that need methods, use `#[extendr]` on an `impl` block with external pointers instead. See [IntoList vs External Pointers](#intolist-vs-external-pointers) below for additional details.
+Derive `IntoList` on a struct to convert it into a named R list. Each field is
+converted to an `Robj` and assembled into a named list. This approach has some
+overhead but provides a straightforward way to return structured results. Note
+that this creates a one-way conversion---there is no built-in method to convert
+the list back into the Rust struct. For stateful objects that need methods, use
+`#[extendr]` on an `impl` block with external pointers instead. See [IntoList vs
+External Pointers](#intolist-vs-external-pointers) below for additional details.
 
 ``` rust
 #[derive(IntoList)]
@@ -73,11 +81,14 @@ $passed
 [1] TRUE
 ```
 
-Any type that can be converted into an `Robj` can be used as a field. If a field type cannot be converted, exclude it using `#[into_list(ignore)]` or reconsider the approach.
+Any type that can be converted into an `Robj` can be used as a field. If a field
+type cannot be converted, exclude it using `#[into_list(ignore)]` or reconsider
+the approach.
 
 ## Ignoring Fields
 
-Not all types in Rust can be converted to R. Skip serializing these fields by using `#[into_list(ignore)]`:
+Not all types in Rust can be converted to R. Skip serializing these fields by
+using `#[into_list(ignore)]`:
 
 ``` rust
 #[derive(IntoList)]
@@ -123,9 +134,12 @@ NULL
 
 ## IntoList vs External Pointers
 
-`IntoList` takes Rust structs and serializes them as an R list. The result is just that—an R list. The list does not store any reference to the Rust struct. That is lost.
+`IntoList` takes Rust structs and serializes them as an R list. The result is
+just that---an R list. The list does not store any reference to the Rust struct.
+That is lost.
 
-The `#[extendr]` macro creates a reference to the Rust struct itself. This can then be used to pass the Rust struct from function to function.
+The `#[extendr]` macro creates a reference to the Rust struct itself. This can
+then be used to pass the Rust struct from function to function.
 
 ``` rust
 #[extendr]

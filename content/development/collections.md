@@ -4,35 +4,43 @@ description: ""
 weight: 5
 ---
 
-In addition to vectors and [lists](@/development/extendr-macro.md), extendr supports using Rust's `HashMap` type as function arguments. This allows you to work with R named lists using Rust's hash map data structure.
+In addition to vectors and [lists](@/development/extendr-macro.md), extendr
+supports using Rust's `HashMap` type as function arguments. This allows you to
+work with R named lists using Rust's hash map data structure.
 
-{% <callout> %}
-A `HashMap` is Rust's implementation of a hash table. It stores key-value pairs and provides fast lookup, insertion, and deletion operations. Unlike R's named lists or vectors, HashMaps do not maintain any particular ordering of their elements.
-{% </callout> %}
+{% <callout> %} A `HashMap` is Rust's implementation of a hash table. It stores
+key-value pairs and provides fast lookup, insertion, and deletion operations.
+Unlike R's named lists or vectors, HashMaps do not maintain any particular
+ordering of their elements. {% </callout> %}
 
 ### Basic HashMap Type Mapping
 
 The table below shows common HashMap types that can be used with extendr:
 
-| R type                          | Rust type                    | Description                          |
-|---------------------------------|------------------------------|--------------------------------------|
-| `list(a = 1L, b = 2L)`          | `HashMap<String, i32>`       | Named list with integer values       |
-| `list(a = 1.0, b = 2.0)`        | `HashMap<String, f64>`       | Named list with double values        |
-| `list(a = "x", b = "y")`        | `HashMap<String, String>`    | Named list with character values     |
-| `list(a = TRUE, b = FALSE)`     | `HashMap<String, bool>`      | Named list with logical values       |
-| `list(a = list(), b = 1)`       | `HashMap<String, Robj>`      | Named list with mixed types          |
+  | R type                            | Rust type                      | Description                            |
+  | --------------------------------- | ------------------------------ | -------------------------------------- |
+  | `list(a = 1L, b = 2L)`            | `HashMap<String, i32>`         | Named list with integer values         |
+  | `list(a = 1.0, b = 2.0)`          | `HashMap<String, f64>`         | Named list with double values          |
+  | `list(a = "x", b = "y")`          | `HashMap<String, String>`      | Named list with character values       |
+  | `list(a = TRUE, b = FALSE)`       | `HashMap<String, bool>`        | Named list with logical values         |
+  | `list(a = list(), b = 1)`         | `HashMap<String, Robj>`        | Named list with mixed types            |
 
-{% <callout type="warning"> %}
-There are two important behaviors to be aware of when using HashMaps with R lists:
+{% <callout type="warning"> %} There are two important behaviors to be aware of
+when using HashMaps with R lists:
 
-1. **Unordered**: HashMaps do not maintain insertion order. When you convert a HashMap back to an R list using `List::try_from()`, the order of elements may differ from the original input.
+1. **Unordered**: HashMaps do not maintain insertion order. When you convert a
+   HashMap back to an R list using `List::try_from()`, the order of elements may
+   differ from the original input.
 
-2. **Duplicate Names**: If an R list contains duplicate names (e.g., `list(x = 1, x = 2)`), only the last value will be retained in the HashMap. In this example, the HashMap would contain `("x", 2)`.
-{% </callout> %}
+2. **Duplicate Names**: If an R list contains duplicate names (e.g.,
+   `list(x = 1, x = 2)`), only the last value will be retained in the HashMap.
+   In this example, the HashMap would contain `("x", 2)`. {% </callout> %}
 
 ### Using HashMaps in Functions
 
-To use a HashMap in your extendr functions, you need to import `std::collections::HashMap` and specify it as a function argument type. Here's a simple example that takes a named list of integers:
+To use a HashMap in your extendr functions, you need to import
+`std::collections::HashMap` and specify it as a function argument type. Here's a
+simple example that takes a named list of integers:
 
 ``` rust
 use std::collections::HashMap;
@@ -44,7 +52,8 @@ fn test_hm_i32(mut x: HashMap<String, i32>) -> List {
 }
 ```
 
-This function accepts a named list of integers, adds a new key-value pair, and returns the modified list back to R using `List::try_from()`.
+This function accepts a named list of integers, adds a new key-value pair, and
+returns the modified list back to R using `List::try_from()`.
 
 ``` r
 test_hm_i32(list(a = 1L, b = 2L, c = 3L))
@@ -54,21 +63,23 @@ test_hm_i32(list(a = 1L, b = 2L, c = 3L))
 $c
 [1] 3
 
+$b
+[1] 2
+
 $inserted_value
 [1] 314
 
 $a
 [1] 1
-
-$b
-[1] 2
 ```
 
-Notice that the order of elements in the returned list may differ from the input order due to HashMap's unordered nature.
+Notice that the order of elements in the returned list may differ from the input
+order due to HashMap's unordered nature.
 
 ### Working with Mixed Types
 
-When working with named lists that contain different types of values, use `HashMap<String, Robj>` to accept any R object:
+When working with named lists that contain different types of values, use
+`HashMap<String, Robj>` to accept any R object:
 
 ``` rust
 use std::collections::HashMap;
@@ -94,19 +105,22 @@ test_hm_string(
 $a
 [1] 1
 
+$c
+[1] 1 2 3
+
 $b
 [1] "hello"
 
 $inserted_value
 list()
-
-$c
-[1] 1 2 3
 ```
 
 ### Custom Types with TryFrom
 
-Similar to the examples in the [`serde` integration guide](@/development/serde-integration.md), you can use HashMaps with custom types by implementing the `TryFrom<Robj>` trait. This is particularly useful when you want to work with complex data structures.
+Similar to the examples in the [`serde` integration
+guide](@/development/serde-integration.md), you can use HashMaps with custom
+types by implementing the `TryFrom<Robj>` trait. This is particularly useful
+when you want to work with complex data structures.
 
 Here's an example using a custom `Point` struct:
 
@@ -150,7 +164,8 @@ fn test_hm_custom_try_from(mut x: HashMap<&str, Point>) -> List {
 }
 ```
 
-This function accepts a named list where each element is a numeric vector of length 2, which gets converted to a `Point` struct:
+This function accepts a named list where each element is a numeric vector of
+length 2, which gets converted to a `Point` struct:
 
 ``` r
 test_hm_custom_try_from(
@@ -163,8 +178,8 @@ test_hm_custom_try_from(
 ```
 
 ``` output
-$point_a
-[1] 1 2
+$origin
+[1] 0 0
 
 $inserted_value
 [1] 3.0000 0.1415
@@ -172,11 +187,14 @@ $inserted_value
 $point_b
 [1] 3 4
 
-$origin
-[1] 0 0
+$point_a
+[1] 1 2
 ```
 
 ## See Also
 
-- [`serde` Integration](@/development/serde-integration.md) - Working with custom structs and `TryFrom`
-- [Rust's HashMap documentation](https://doc.rust-lang.org/std/collections/struct.HashMap.html) - Official Rust documentation
+- [`serde` Integration](@/development/serde-integration.md) - Working with
+  custom structs and `TryFrom`
+- [Rust's HashMap
+  documentation](https://doc.rust-lang.org/std/collections/struct.HashMap.html) -
+  Official Rust documentation

@@ -4,9 +4,13 @@ description: ""
 weight: 9
 ---
 
-One of the most widely used rust crates is the **ser**ialization and **de**serialization crate [serde](https://serde.rs/). It enables rust developers to write their custom structs to many different file formats such as json, toml, yaml, csv, and many more as well as read directly from them.
+One of the most widely used rust crates is the **ser**ialization and
+**de**serialization crate [serde](https://serde.rs/). It enables rust developers
+to write their custom structs to many different file formats such as json, toml,
+yaml, csv, and many more as well as read directly from them.
 
-`extendr` provides a `serde` feature that can convert R objects into structs and struct into R objects. 
+`extendr` provides a `serde` feature that can convert R objects into structs and
+struct into R objects.
 
 First, modify your `Cargo.toml` to include the serde feature.
 
@@ -16,7 +20,8 @@ extendr-api = { version = "*", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 ```
 
-For this example we will have a `Point` struct with two fields, `x`, and `y`. In your `lib.rs` include: 
+For this example we will have a `Point` struct with two fields, `x`, and `y`. In
+your `lib.rs` include:
 
 ``` rust
 use extendr_api::deserializer::from_robj;
@@ -33,7 +38,9 @@ pub struct Point {
 
 ## Deserializing R objects
 
-This defines a `Point` struct. However, you may want to be able to use an R object to represent that point. To deserialize R objects into Rust, use `extendr_api::deserializer::from_robj`. For a basic example we can deserialize 
+This defines a `Point` struct. However, you may want to be able to use an R
+object to represent that point. To deserialize R objects into Rust, use
+`extendr_api::deserializer::from_robj`. For a basic example we can deserialize
 an `Robj` into the `Point`.
 
 ``` rust
@@ -44,7 +51,8 @@ fn point_from_r(x: Robj) {
 }
 ```
 
-To represent a struct, a named list has to be used. Each name must correspond with the field name of the struct. In this case these are `x` and `y`.
+To represent a struct, a named list has to be used. Each name must correspond
+with the field name of the struct. In this case these are `x` and `y`.
 
 ``` r
 point <- list(x = 3.0, y = 0.14)
@@ -59,9 +67,10 @@ Ok(Point { x: 3.0, y: 0.14 })
 NULL
 ```
 
-## Serializing 
+## Serializing
 
-To serialize R objects you must use `extendr_api::serializer::to_robj` this will take a serde-compatible struct and convert it into a corresponding R object. 
+To serialize R objects you must use `extendr_api::serializer::to_robj` this will
+take a serde-compatible struct and convert it into a corresponding R object.
 
 ``` rust
 #[extendr]
@@ -71,7 +80,8 @@ fn round_trip(x: Robj) -> Result<Robj> {
 }
 ```
 
-This function will parse a list into a point and then return the `Point` as an R object as well doing a round trip deserialization and serialization process. 
+This function will parse a list into a point and then return the `Point` as an R
+object as well doing a round trip deserialization and serialization process.
 
 ``` r
 round_trip(
@@ -89,7 +99,10 @@ $y
 
 ### Vectors of structs
 
-You may find your self wanting to deserialize many structs at once from vectors. For example, if you have a `data.frame` with 2 columns `x` and `y` you may want to deserialize this into a `Vec<Point>`. To your dismay you will find this not actually possible. 
+You may find your self wanting to deserialize many structs at once from vectors.
+For example, if you have a `data.frame` with 2 columns `x` and `y` you may want
+to deserialize this into a `Vec<Point>`. To your dismay you will find this not
+actually possible.
 
 For example we can create a function `replicate_point()`.
 
@@ -102,7 +115,10 @@ fn replicate_point(x: Robj, n: i32) -> Result<Robj> {
 }
 ```
 
-This will create a `Vec<Point>` with the size of `n`. If you serialize this to R you will get a list of lists where each sub-list is a named-list with elements `x` and `y`. This is expected. And is quite like how you would expect something to be serialized into json or yaml for example. 
+This will create a `Vec<Point>` with the size of `n`. If you serialize this to R
+you will get a list of lists where each sub-list is a named-list with elements
+`x` and `y`. This is expected. And is quite like how you would expect something
+to be serialized into json or yaml for example.
 
 ``` r
 replicate_point(list(x = 0.14, y = 10), 3L)
@@ -131,7 +147,8 @@ replicate_point(list(x = 0.14, y = 10), 3L)
 [1] 10
 ```
 
-When providing a `data.frame`, a closer analogue would be a struct with vectors for their fields like a `MultiPoint` struct 
+When providing a `data.frame`, a closer analogue would be a struct with vectors
+for their fields like a `MultiPoint` struct
 
 ``` rust
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -141,7 +158,7 @@ pub struct MultiPoint {
 }
 ```
 
-and for the sake of demonstration we can create a `make_multipoint()` function: 
+and for the sake of demonstration we can create a `make_multipoint()` function:
 
 ``` rust
 #[extendr]
@@ -179,11 +196,18 @@ MultiPoint {
 NULL
 ```
 
-## Using `TryFrom` 
+## Using `TryFrom`
 
-One of the benefits and challenges of rust is that it requires us to be explicit. Adding another language into play makes it all the more confusing! In many cases there isn't a 1:1 mapping from Rust to R as you have seen the `Point` and `MultiPoint`. One way to simplify this would be to use a `TryFrom` trait implementation. This is discussed in more detail in another part of the user guide. 
+One of the benefits and challenges of rust is that it requires us to be
+explicit. Adding another language into play makes it all the more confusing! In
+many cases there isn't a 1:1 mapping from Rust to R as you have seen the `Point`
+and `MultiPoint`. One way to simplify this would be to use a `TryFrom` trait
+implementation. This is discussed in more detail in another part of the user
+guide.
 
-Rather than use serde to do the conversion for you, you probably want a custom `TryFrom` trait implementation. Here we define an `MPoint` tuple struct and then implement `TryFrom<&Robj>` for it.
+Rather than use serde to do the conversion for you, you probably want a custom
+`TryFrom` trait implementation. Here we define an `MPoint` tuple struct and then
+implement `TryFrom<&Robj>` for it.
 
 ``` rust
 pub struct MPoint(Vec<Point>);
@@ -205,7 +229,10 @@ impl TryFrom<&Robj> for MPoint {
 }
 ```
 
-This gives us the benefit of being able to pass the struct type directly into the function. Here we create a function `centroid()` to calculate the centroid of the `MPoint` struct directly. We use `to_robj()` to convert it back to an `Robj`. 
+This gives us the benefit of being able to pass the struct type directly into
+the function. Here we create a function `centroid()` to calculate the centroid
+of the `MPoint` struct directly. We use `to_robj()` to convert it back to an
+`Robj`.
 
 ``` rust
 #[extendr]
@@ -224,7 +251,8 @@ fn centroid(x: MPoint) -> Result<Robj> {
 }
 ```
 
-This function can be used with a `data.frame` because we implemented the `TryFrom` trait. 
+This function can be used with a `data.frame` because we implemented the
+`TryFrom` trait.
 
 ``` r
 set.seed(1)
