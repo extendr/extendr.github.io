@@ -41,6 +41,14 @@ basecoat:
     mkdir -p static/js/
     cp node_modules/basecoat-css/dist/js/*.min.js static/js/
 
+# Document R package at packages/{{name}}
+document-pkg name:
+    Rscript -e 'devtools::document("packages/{{ name }}")'
+
+# Install R package at packages/{{name}}
+install-pkg name:
+    Rscript -e 'devtools::install("packages/{{ name }}")'
+
 # Create a new documentation page at r-markdown/{{path}}.qmd
 page path:
     Rscript r-markdown/_scripts/page.R {{ path }}
