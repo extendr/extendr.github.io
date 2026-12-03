@@ -22,6 +22,14 @@ knitr::knit_engines$set(rust = function(options) {
   knitr::engine_output(options, options$code, "")
 })
 
+# drop roxygen (///) lines from rust chunks unless roxygen: true
+knitr::opts_hooks$set(roxygen = function(options) {
+  if (options$engine == "rust" && !options$roxygen) {
+    options$code <- options$code[!grepl("^\\s*///", options$code)]
+  }
+  options
+})
+
 # set render directory to project root (location of justfile)
 knitr::opts_knit$set(root.dir = getwd())
 
@@ -44,6 +52,7 @@ knitr::knit_hooks$set(document = function(x) {
 
 knitr::opts_chunk$set(
   comment = "",
+  roxygen = FALSE,
   "class-output" = "output",
   "class-error" = "output",
   "class-warning" = "output",
