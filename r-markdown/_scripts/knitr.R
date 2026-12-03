@@ -10,9 +10,12 @@ files <- if (path == ".") {
 
 library(rextendr)
 
-set_rust_chunks <- function(package, file) {
-  rust <- file.path("packages", package, "src/rust/src", file)
-  knitr::read_chunk(lines = sub("^//\\s*(-{4,})", "## \\1", readLines(rust)))
+set_rust_chunks <- function(package, file, roxygen = FALSE) {
+  rust <- readLines(file.path("packages", package, "src/rust/src", file))
+  if (!roxygen) {
+    rust <- rust[!grepl("^\\s*///", rust)]
+  }
+  knitr::read_chunk(lines = sub("^//\\s*(-{4,})", "## \\1", rust))
 }
 
 knitr::render_markdown()
@@ -20,14 +23,6 @@ knitr::render_markdown()
 # silence warning about unregistered rust engine (can remove this when rust engine reaches knitr)
 knitr::knit_engines$set(rust = function(options) {
   knitr::engine_output(options, options$code, "")
-})
-
-# drop roxygen (///) lines from rust chunks unless roxygen: true
-knitr::opts_hooks$set(roxygen = function(options) {
-  if (options$engine == "rust" && !options$roxygen) {
-    options$code <- options$code[!grepl("^\\s*///", options$code)]
-  }
-  options
 })
 
 # set render directory to project root (location of justfile)
@@ -52,7 +47,6 @@ knitr::knit_hooks$set(document = function(x) {
 
 knitr::opts_chunk$set(
   comment = "",
-  roxygen = FALSE,
   "class-output" = "output",
   "class-error" = "output",
   "class-warning" = "output",
