@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="en"
-      class="dark">
+<html lang="en" class="dark scrollbar-gutter-stable">
     <head>
         
         
@@ -409,69 +408,72 @@ DataFrames via the Arrow C Stream interface.
     </nav>
 </aside>
 
-        <main>
-            <header class="bg-sidebar sticky inset-x-0 top-0 isolate flex shrink-0 items-center gap-2 border-b z-10">
-                <div class="flex h-14 w-full items-center gap-2 px-4">
-    <button type="button" onclick="document.querySelector('.sidebar').toggle()"
-            aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
-            data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm" data-variant="ghost">
-        <span class="iconify lucide--sidebar"></span>
-    </button>
-    
+        <div>
+            <header class="bg-sidebar sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4">
+                <button type="button" onclick="document.querySelector('.sidebar').toggle()"
+        aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
+        data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm"
+        data-variant="ghost">
+    <span class="iconify lucide--sidebar"></span>
+</button>
+
 <div class="bc input-group h-8 w-auto">
     <input id="input-with-text" type="search" placeholder="Search the docs" aria-label="Search the docs">
     <span data-align="start" aria-hidden="true"><span class="iconify lucide--search size-4"></span></span>
 </div>
 
-    <button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
-            onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon" data-variant="outline">
-        <span class="iconify lucide--sun hidden dark:block"></span>
-        <span class="iconify lucide--moon block dark:hidden"></span>
-    </button>
-    <a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank" rel="noopener noreferrer"
-       data-tooltip="GitHub repository"
-       data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
-        <span class="iconify mdi--github"></span>
-    </a>
-    <a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank" rel="noopener noreferrer"
-       data-tooltip="Discord channel"
-       data-side="bottom" data-align="end" aria-label="Link to Discord channel">
-        <span class="iconify fa7-brands--discord text-xs"></span>
-    </a>
-</div>
+<button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
+        onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon"
+        data-variant="outline">
+    <span class="iconify lucide--sun hidden dark:block"></span>
+    <span class="iconify lucide--moon block dark:hidden"></span>
+</button>
+<a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="GitHub repository"
+   data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
+    <span class="iconify mdi--github"></span>
+</a>
+<a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="Discord channel"
+   data-side="bottom" data-align="end" aria-label="Link to Discord channel">
+    <span class="iconify fa7-brands--discord text-xs"></span>
+</a>
             </header>
-            <div class="p-4 md:p-6 xl:p-12">
-                <main class="mx-auto relative flex w-full max-w-screen-xl gap-8">
-                    
-<div class="ml-auto w-full flex-1 min-w-0 max-w-screen-md">
-    <article class="content flex flex-col gap-4">
-        <header class="pb-2 border-b border-border">
-            <h1 class="my-0">arrow-extendr: 🏹 Polars support 🐻‍❄️</h1>
-            
-            <p class="text-muted-foreground mt-1 mb-0">The latest release of arrow-extendr adds support for Polars,
+            <main class="@container p-4 md:p-6 xl:p-12">
+                
+                <article class="relative mx-auto flex w-full max-w-3xl flex-col gap-4">
+                    <header class="border-b pb-2">
+                        <h1 class="font-mono text-2xl font-semibold leading-tight md:text-4xl">arrow-extendr: 🏹 Polars support 🐻‍❄️</h1>
+                        
+                        <p class="text-muted-foreground mt-1">The latest release of arrow-extendr adds support for Polars,
 making it straightforward to move data between R and Polars
 DataFrames via the Arrow C Stream interface.
 </p>
-            
-            
-            <div class="mt-6">
-                
-                <p class="flex items-center text-sm text-muted-foreground my-0">
-                    <span class="iconify lucide--users mr-2"></span>
-                    Josiah Parry
-                </p>
-                
-                
-                <p class="flex items-center text-sm text-muted-foreground mt-2 mb-0">
-                    <span class="iconify lucide--calendar text-xs mr-2"></span>
-                    Mar 25, 2026
-                </p>
-                
-            </div>
-            
-        </header>
-        <div class="prose">
-            <h2 id="tl-dr">TL;DR</h2>
+                        
+                        
+
+<div class="mt-6 space-y-2 text-sm text-muted-foreground">
+    
+    <p class="flex items-center">
+        <span class="iconify lucide--users mr-2"></span>
+        Josiah Parry
+    </p>
+    
+    
+    <p class="flex items-center">
+        <span class="iconify lucide--calendar text-xs mr-2"></span>
+        Mar 25, 2026
+    </p>
+    
+</div>
+
+
+                    </header>
+                    
+<div class="content">
+    <h2 id="tl-dr">TL;DR</h2>
 <ul>
 <li><a rel="external" href="https://josiah.rs/posts/cross-language-ds/">Arrow is the future of cross-language data science</a></li>
 <li>New ✨ Polars support for arrow-extendr</li>
@@ -599,56 +601,52 @@ something, we’ll provide, or do our best at least!</p>
 <p>The full changelog is on
 <a rel="external" href="https://github.com/extendr/arrow-extendr">GitHub</a>.</p>
 
-        </div>
-        
-    </article>
-</div>
-<div class="hidden text-sm xl:block w-full max-w-[240px]">
-    <aside aria-label="On this page" class="sticky top-[var(--header-h,5rem)] py-4">
-        
-        <nav
-             class="toc [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_li]:mt-0 [&_a]:inline-block [&_a]:no-underline [&_a]:transition-colors [&_a]:hover:text-foreground [&_a]:text-muted-foreground [&_a]:pl-4">
-            <h4 class="font-medium uppercase">On this page</h4>
-            <ul class="py-2 border-l border-border">
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/blog/arrow-extendr-polars/#tl-dr" class="toc-link">TL;DR</a>
-                    
-                </li>
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/blog/arrow-extendr-polars/#what-is-arrow-extendr" class="toc-link">What is arrow-extendr?</a>
-                    
-                </li>
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/blog/arrow-extendr-polars/#use-polars-from-extendr" class="toc-link">Use Polars from extendr</a>
-                    
-                </li>
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/blog/arrow-extendr-polars/#round-trip-a-polars-dataframe-through-r" class="toc-link">Round-trip a Polars DataFrame through R</a>
-                    
-                </li>
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/blog/arrow-extendr-polars/#what-changed" class="toc-link">What changed</a>
-                    
-                </li>
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/blog/arrow-extendr-polars/#community-driven-development" class="toc-link">Community-driven development</a>
-                    
-                </li>
-                
-            </ul>
-        </nav>
-        
-    </aside>
+    
 </div>
 
-                </main>
-            </div>
-        </main>
+                    <aside class="absolute left-full top-0 ml-8 hidden h-full w-60 text-sm @min-[82rem]:block">
+
+<nav aria-label="On this page" class="sticky top-[var(--header-h,5rem)] py-4 [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_a]:inline-block [&_a]:pl-4 [&_a]:text-muted-foreground [&_a]:transition-colors [&_a]:hover:text-foreground">
+    <h4 class="font-medium uppercase">On this page</h4>
+    <ul class="py-2 border-l">
+        
+        <li>
+            <a href="https://extendr.rs/blog/arrow-extendr-polars/#tl-dr" class="toc-link">TL;DR</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/blog/arrow-extendr-polars/#what-is-arrow-extendr" class="toc-link">What is arrow-extendr?</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/blog/arrow-extendr-polars/#use-polars-from-extendr" class="toc-link">Use Polars from extendr</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/blog/arrow-extendr-polars/#round-trip-a-polars-dataframe-through-r" class="toc-link">Round-trip a Polars DataFrame through R</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/blog/arrow-extendr-polars/#what-changed" class="toc-link">What changed</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/blog/arrow-extendr-polars/#community-driven-development" class="toc-link">Community-driven development</a>
+            
+        </li>
+        
+    </ul>
+</nav>
+
+</aside>
+                </article>
+                
+            </main>
+        </div>
     </body>
 </html>

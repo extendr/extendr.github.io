@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="en"
-      class="dark">
+<html lang="en" class="dark scrollbar-gutter-stable">
     <head>
         
         
@@ -403,49 +402,52 @@
     </nav>
 </aside>
 
-        <main>
-            <header class="bg-sidebar sticky inset-x-0 top-0 isolate flex shrink-0 items-center gap-2 border-b z-10">
-                <div class="flex h-14 w-full items-center gap-2 px-4">
-    <button type="button" onclick="document.querySelector('.sidebar').toggle()"
-            aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
-            data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm" data-variant="ghost">
-        <span class="iconify lucide--sidebar"></span>
-    </button>
-    
+        <div>
+            <header class="bg-sidebar sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4">
+                <button type="button" onclick="document.querySelector('.sidebar').toggle()"
+        aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
+        data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm"
+        data-variant="ghost">
+    <span class="iconify lucide--sidebar"></span>
+</button>
+
 <div class="bc input-group h-8 w-auto">
     <input id="input-with-text" type="search" placeholder="Search the docs" aria-label="Search the docs">
     <span data-align="start" aria-hidden="true"><span class="iconify lucide--search size-4"></span></span>
 </div>
 
-    <button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
-            onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon" data-variant="outline">
-        <span class="iconify lucide--sun hidden dark:block"></span>
-        <span class="iconify lucide--moon block dark:hidden"></span>
-    </button>
-    <a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank" rel="noopener noreferrer"
-       data-tooltip="GitHub repository"
-       data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
-        <span class="iconify mdi--github"></span>
-    </a>
-    <a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank" rel="noopener noreferrer"
-       data-tooltip="Discord channel"
-       data-side="bottom" data-align="end" aria-label="Link to Discord channel">
-        <span class="iconify fa7-brands--discord text-xs"></span>
-    </a>
-</div>
+<button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
+        onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon"
+        data-variant="outline">
+    <span class="iconify lucide--sun hidden dark:block"></span>
+    <span class="iconify lucide--moon block dark:hidden"></span>
+</button>
+<a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="GitHub repository"
+   data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
+    <span class="iconify mdi--github"></span>
+</a>
+<a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="Discord channel"
+   data-side="bottom" data-align="end" aria-label="Link to Discord channel">
+    <span class="iconify fa7-brands--discord text-xs"></span>
+</a>
             </header>
-            <div class="p-4 md:p-6 xl:p-12">
-                <main class="mx-auto relative flex w-full max-w-screen-xl gap-8">
+            <main class="@container p-4 md:p-6 xl:p-12">
+                
+                <article class="relative mx-auto flex w-full max-w-3xl flex-col gap-4">
+                    <header class="border-b pb-2">
+                        <h1 class="font-mono text-2xl font-semibold leading-tight md:text-4xl">Building for WebR</h1>
+                        
+                        
+
+
+                    </header>
                     
-<div class="ml-auto w-full flex-1 min-w-0 max-w-screen-md">
-    <article class="content flex flex-col gap-4">
-        <header class="pb-2 border-b border-border">
-            <h1 class="my-0">Building for WebR</h1>
-            
-            
-        </header>
-        <div class="prose">
-            <p>As of the writing, extendr supports building for <a rel="external" href="https://docs.r-wasm.org/webr/latest/">WebR</a>!</p>
+<div class="content">
+    <p>As of the writing, extendr supports building for <a rel="external" href="https://docs.r-wasm.org/webr/latest/">WebR</a>!</p>
 <h2 id="update-build-process">Update build process</h2>
 <p>To build for WebR, you need to ensure that your R package has the appropriate build scripts and configuration. To do so ensure you have the latest development version of rextendr installed.</p>
 <pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-5 z-d-7"># update rextendr </span></span>
@@ -466,64 +468,50 @@
 <span class="giallo-l"><span>lto = true</span></span></code></pre><h2 id="using-extendr-webr-packages">Using extendr WebR packages</h2>
 <p>To use an extendr package with WebR, we recommend using <a rel="external" href="https://r-universe.dev/">r-universe</a>. R-universe automatically builds binaries of your package for WebR, Mac, Windows, and Linux.</p>
 
+    
+    <nav class="mt-10 flex items-center justify-between text-sm">
+        <div>
+            
+            <a href="https://extendr.rs/development/serde-integration/">← `serde` integration</a>
+            
         </div>
-        
-        <footer class="mt-10">
-            <nav class="flex justify-between items-center text-sm">
-                <div>
-                    
-                    <a href="https://extendr.rs/development/serde-integration/"
-                       class="flex items-center gap-1">
-                        <span>←</span>
-                        <span>`serde` integration</span>
-                    </a>
-                    
-                </div>
-                <div>
-                    
-                    <a href="https://extendr.rs/development/tokio/"
-                       class="flex items-center gap-1">
-                        <span>Async with Tokio</span>
-                        <span>→</span>
-                    </a>
-                    
-                </div>
-            </nav>
-        </footer>
-        
-    </article>
-</div>
-<div class="hidden text-sm xl:block w-full max-w-[240px]">
-    <aside aria-label="On this page" class="sticky top-[var(--header-h,5rem)] py-4">
-        
-        <nav
-             class="toc [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_li]:mt-0 [&_a]:inline-block [&_a]:no-underline [&_a]:transition-colors [&_a]:hover:text-foreground [&_a]:text-muted-foreground [&_a]:pl-4">
-            <h4 class="font-medium uppercase">On this page</h4>
-            <ul class="py-2 border-l border-border">
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/development/webr/#update-build-process" class="toc-link">Update build process</a>
-                    
-                </li>
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/development/webr/#update-cargo-toml" class="toc-link">Update Cargo.toml</a>
-                    
-                </li>
-                
-                <li class="toc-item">
-                    <a href="https://extendr.rs/development/webr/#using-extendr-webr-packages" class="toc-link">Using extendr WebR packages</a>
-                    
-                </li>
-                
-            </ul>
-        </nav>
-        
-    </aside>
+        <div>
+            
+            <a href="https://extendr.rs/development/tokio/">Async with Tokio →</a>
+            
+        </div>
+    </nav>
+    
 </div>
 
-                </main>
-            </div>
-        </main>
+                    <aside class="absolute left-full top-0 ml-8 hidden h-full w-60 text-sm @min-[82rem]:block">
+
+<nav aria-label="On this page" class="sticky top-[var(--header-h,5rem)] py-4 [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_a]:inline-block [&_a]:pl-4 [&_a]:text-muted-foreground [&_a]:transition-colors [&_a]:hover:text-foreground">
+    <h4 class="font-medium uppercase">On this page</h4>
+    <ul class="py-2 border-l">
+        
+        <li>
+            <a href="https://extendr.rs/development/webr/#update-build-process" class="toc-link">Update build process</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/development/webr/#update-cargo-toml" class="toc-link">Update Cargo.toml</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/development/webr/#using-extendr-webr-packages" class="toc-link">Using extendr WebR packages</a>
+            
+        </li>
+        
+    </ul>
+</nav>
+
+</aside>
+                </article>
+                
+            </main>
+        </div>
     </body>
 </html>

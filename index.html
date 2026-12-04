@@ -1,6 +1,5 @@
 <!doctype html>
-<html lang="en"
-      class="dark">
+<html lang="en" class="dark scrollbar-gutter-stable">
     <head>
         
         
@@ -403,41 +402,42 @@
     </nav>
 </aside>
 
-        <main>
-            <header class="bg-sidebar sticky inset-x-0 top-0 isolate flex shrink-0 items-center gap-2 border-b z-10">
-                <div class="flex h-14 w-full items-center gap-2 px-4">
-    <button type="button" onclick="document.querySelector('.sidebar').toggle()"
-            aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
-            data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm" data-variant="ghost">
-        <span class="iconify lucide--sidebar"></span>
-    </button>
-    
+        <div>
+            <header class="bg-sidebar sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4">
+                <button type="button" onclick="document.querySelector('.sidebar').toggle()"
+        aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
+        data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm"
+        data-variant="ghost">
+    <span class="iconify lucide--sidebar"></span>
+</button>
+
 <div class="bc input-group h-8 w-auto">
     <input id="input-with-text" type="search" placeholder="Search the docs" aria-label="Search the docs">
     <span data-align="start" aria-hidden="true"><span class="iconify lucide--search size-4"></span></span>
 </div>
 
-    <button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
-            onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon" data-variant="outline">
-        <span class="iconify lucide--sun hidden dark:block"></span>
-        <span class="iconify lucide--moon block dark:hidden"></span>
-    </button>
-    <a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank" rel="noopener noreferrer"
-       data-tooltip="GitHub repository"
-       data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
-        <span class="iconify mdi--github"></span>
-    </a>
-    <a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank" rel="noopener noreferrer"
-       data-tooltip="Discord channel"
-       data-side="bottom" data-align="end" aria-label="Link to Discord channel">
-        <span class="iconify fa7-brands--discord text-xs"></span>
-    </a>
-</div>
+<button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
+        onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon"
+        data-variant="outline">
+    <span class="iconify lucide--sun hidden dark:block"></span>
+    <span class="iconify lucide--moon block dark:hidden"></span>
+</button>
+<a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="GitHub repository"
+   data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
+    <span class="iconify mdi--github"></span>
+</a>
+<a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="Discord channel"
+   data-side="bottom" data-align="end" aria-label="Link to Discord channel">
+    <span class="iconify fa7-brands--discord text-xs"></span>
+</a>
             </header>
-            <div class="p-4 md:p-6 xl:p-12">
-                <main class="mx-auto relative flex w-full max-w-screen-xl gap-8">
-                    
-<div class="mx-auto w-full flex-1 max-w-screen-md">
+            <main class="@container p-4 md:p-6 xl:p-12">
+                
+<div class="mx-auto w-full max-w-3xl">
     <header class="space-y-2">
         <h1 class="text-xl font-semibold tracking-tight md:text-4xl">
             Build blazingly fast R packages with Rust
@@ -447,8 +447,7 @@
         </p>
     </header>
     <div class="mt-4">
-        <div id="landing-code-example">
-            <div class="bc flex flex-row flex-wrap items-center gap-2 mb-10"><a rel="external" href="https://github.com/extendr/extendr/actions"><img src="https://github.com/extendr/extendr/workflows/Tests/badge.svg" alt="Github Actions Build Status" /></a>
+        <div class="bc flex flex-row flex-wrap items-center gap-2 mb-10"><a rel="external" href="https://github.com/extendr/extendr/actions"><img src="https://github.com/extendr/extendr/workflows/Tests/badge.svg" alt="Github Actions Build Status" /></a>
 <a rel="external" href="https://crates.io/crates/extendr-api"><img src="https://img.shields.io/crates/v/extendr-api.svg" alt="Crates.io" /></a>
 <a rel="external" href="https://docs.rs/extendr-api"><img src="https://docs.rs/extendr-api/badge.svg" alt="Documentation" /></a>
 <a rel="external" href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a></div>
@@ -478,12 +477,10 @@
 <h3>Publishing</h3><p>Learn how to publish an extendr-based R package to CRAN.</p></section><aside><span class="iconify lucide--chevron-right size-4"></span></aside>
 </a></div>
 
-        </div>
     </div>
 </div>
 
-                </main>
-            </div>
-        </main>
+            </main>
+        </div>
     </body>
 </html>
