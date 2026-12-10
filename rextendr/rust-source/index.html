@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en" class="dark scrollbar-gutter-stable">
+    <head>
+        
+        
+        
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        
+        
+        
+        <title>Compile Rust code and call from R | extendr</title>
+
+        <meta name="description" content="" />
+        <link rel="canonical" href="https://extendr.rs/rextendr/rust-source/" />
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="extendr" />
+        <meta property="og:title" content="Compile Rust code and call from R | extendr" />
+        <meta property="og:description" content="" />
+        <meta property="og:url" content="https://extendr.rs/rextendr/rust-source/" />
+        <meta property="og:image" content="https://extendr.rs/images/r-and-happy-ferris.svg" />
+
+        <!-- Tailwind + Basecoat CSS -->
+        <link rel="stylesheet"
+              href="https://extendr.rs/style.css" />
+
+        <!-- Determine theme before loading syntax highlighting -->
+        <script>
+            (() => {
+                const stored = localStorage.getItem("themeMode");
+                // Use stored preference if exists, otherwise always default to dark
+                const isDark = stored ? stored === "dark" : true;
+                document.documentElement.classList.toggle("dark", isDark);
+            })();
+        </script>
+
+        <!-- Syntax highlighting themes (both loaded; inactive one disabled by pre-paint script) -->
+        <link rel="stylesheet" href="https://extendr.rs/giallo-light.css" id="giallo-light" />
+        <link rel="stylesheet" href="https://extendr.rs/giallo-dark.css" id="giallo-dark" />
+
+        <!-- Toggle syntax highlighting -->
+        <script defer>
+            (() => {
+                const apply = (dark) => {
+                    document.documentElement.classList.toggle("dark", dark);
+
+                    // Toggle syntax highlighting themes via media attribute
+                    const darkSyntax = document.getElementById("giallo-dark");
+                    const lightSyntax = document.getElementById("giallo-light");
+                    if (darkSyntax && lightSyntax) {
+                        darkSyntax.media = dark ? "all" : "not all";
+                        lightSyntax.media = dark ? "not all" : "all";
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "themeMode",
+                            dark ? "dark" : "light",
+                        );
+                    } catch (_) { }
+                };
+
+                document.addEventListener("basecoat:theme", (event) => {
+                    const mode = event.detail?.mode;
+                    apply(
+                        mode === "dark" ? true : mode === "light"
+                            ? false : !document.documentElement.classList.contains("dark"),
+                    );
+                });
+
+                apply(document.documentElement.classList.contains("dark"));
+            })();
+        </script>
+
+        <!-- Basecoat ui functionality -->
+        <script src="https://extendr.rs/js/basecoat.min.js" defer></script>
+        <script src="https://extendr.rs/js/dropdown-menu.min.js" defer></script>
+        <script src="https://extendr.rs/js/sidebar.min.js" defer></script>
+        <script src="https://extendr.rs/js/popover.min.js" defer></script>
+        <script src="https://extendr.rs/js/tabs.min.js" defer></script>
+        <script src="https://extendr.rs/js/accordion.js" defer></script>
+        <script>window.SEARCH_INDEX_URL = "https://extendr.rs/search_index.en.json";</script>
+        <script src="https://extendr.rs/js/search.js" defer></script>
+        <script src="https://extendr.rs/js/filter-list.js" defer></script>
+        <script src="https://extendr.rs/js/copy.js" defer></script>
+
+        <script>
+            (() => {
+                const KEY = "sidebarScrollTop";
+                const select = () => document.querySelector("aside.sidebar section");
+
+                const restore = () => {
+                    const el = select();
+                    if (!el) return;
+                    const v = sessionStorage.getItem(KEY);
+                    if (v !== null) el.scrollTop = parseInt(v, 10);
+                };
+
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", restore);
+                } else {
+                    restore();
+                }
+
+                window.addEventListener("pagehide", () => {
+                    const el = select();
+                    if (!el) return;
+                    sessionStorage.setItem(KEY, String(el.scrollTop));
+                });
+            })();
+        </script>
+
+        
+    </head>
+    <body>
+        
+<aside class="bc sidebar" data-side="left" >
+    <nav aria-label="Sidebar navigation">
+        <header>
+<a href="/" class="btn p-2 h-12 w-full justify-start text-xl items-baseline font-mono" data-variant="ghost">
+    extendr <span class="text-sm text-muted-foreground">v0.9.0</span>
+</a>
+</header>
+        <section class="scrollbar">
+    <div class="bc" role="group" aria-labelledby="sidebar-group-getting-started">
+    <h3 id="sidebar-group-getting-started" class="uppercase">Getting started</h3>
+    <ul>
+        <li class="bc">
+    <a href="https://extendr.rs/introduction/"><span class="iconify lucide--info"></span><span>Introduction</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/installation/"><span class="iconify lucide--terminal"></span><span>Installation</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/example/"><span class="iconify lucide--package"></span><span>Example</span>
+    </a>
+</li>
+
+    </ul>
+</div>
+
+    <div class="bc" role="group" aria-labelledby="sidebar-group-api-reference">
+    <h3 id="sidebar-group-api-reference" class="uppercase">API Reference</h3>
+    <ul>
+        <li class="bc">
+    <a href="https://extendr.rs/extendr/"><span class="iconify mdi--language-rust text-base"></span><span>extendr</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/rextendr/"><span class="iconify mdi--language-r text-base"></span><span>rextendr</span>
+    </a>
+</li>
+
+    </ul>
+</div>
+
+    <div class="bc" role="group" aria-labelledby="sidebar-group-community">
+    <h3 id="sidebar-group-community" class="uppercase">Community</h3>
+    <ul>
+        <li class="bc">
+    <a href="https://extendr.rs/blog/"><span class="iconify lucide--rss"></span><span>Blog</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/awesome/"><span class="iconify lucide--sparkles"></span><span>Awesome Extendr</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://discord.gg/7hmApuc"><span class="iconify fa7-brands--discord"></span><span>Discord</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://github.com/extendr/extendr"><span class="iconify mdi--github"></span><span>GitHub</span>
+    </a>
+</li>
+
+    </ul>
+</div>
+
+    <div class="bc" role="group" aria-labelledby="sidebar-group-guides">
+    <h3 id="sidebar-group-guides" class="uppercase">Guides</h3>
+    <ul>
+        <li class="bc">
+    <details id="sidebar-submenu-development" >
+        <summary aria-controls="sidebar-submenu-development-content"><span>Development</span>
+        </summary>
+        <ul id="sidebar-submenu-development-content">
+            <li class="bc">
+    <a href="https://extendr.rs/development/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/data-types/"><span>R to Rust type mapping</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/extendr-macro/"><span>Using Rust types in R</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/collections/"><span>Using HashMaps</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/into-list/"><span>Rust Structs to Lists</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/default-args/"><span>Default function arguments</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/package-structure/"><span>Project Structure</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/serde-integration/"><span>`serde` integration</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/webr/"><span>Building for WebR</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/tokio/"><span>Async with Tokio</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+        <li class="bc">
+    <details id="sidebar-submenu-publishing" >
+        <summary aria-controls="sidebar-submenu-publishing-content"><span>Publishing</span>
+        </summary>
+        <ul id="sidebar-submenu-publishing-content">
+            <li class="bc">
+    <a href="https://extendr.rs/publishing/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/publishing/cran-publishing/"><span>Publish to CRAN</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/publishing/cran-msrv/"><span>CRAN MSRV</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+        <li class="bc">
+    <details id="sidebar-submenu-rust-tutorials" >
+        <summary aria-controls="sidebar-submenu-rust-tutorials-content"><span>Rust Tutorials</span>
+        </summary>
+        <ul id="sidebar-submenu-rust-tutorials-content">
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/hello-world/"><span>Hello, World!</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/types/"><span>Basic Types</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/control-flow/"><span>Control Flow</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/collections/"><span>Collections</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/loops/"><span>Loops</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/mutability/"><span>Mutability</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/functions/"><span>Functions</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/ownership/"><span>Ownership</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/iterators/"><span>Iterators</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/structures/"><span>Structures</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/implementations/"><span>Implementations</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/enumerations/"><span>Enumerations</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+        <li class="bc">
+    <details id="sidebar-submenu-contributing" >
+        <summary aria-controls="sidebar-submenu-contributing-content"><span>Contributing</span>
+        </summary>
+        <ul id="sidebar-submenu-contributing-content">
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/writing-code/"><span>Writing Code</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/documenting-code/"><span>Documenting Code</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/testing-code/"><span>Testing Code</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/extendr-internals/"><span>extendr Internals</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/rextendr-internals/"><span>rextendr Internals</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/colors-and-fonts/"><span>Colors and Fonts</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/user-guide-pages/"><span>User Guide Pages</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+    </ul>
+</div>
+
+</section>
+    </nav>
+</aside>
+
+        <div>
+            <header class="bg-sidebar sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4">
+                <button type="button" onclick="document.querySelector('.sidebar').toggle()"
+        aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
+        data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm"
+        data-variant="ghost">
+    <span class="iconify lucide--sidebar"></span>
+</button>
+
+<div class="bc input-group h-8 w-auto">
+    <input id="input-with-text" type="search" placeholder="Search the docs" aria-label="Search the docs">
+    <span data-align="start" aria-hidden="true"><span class="iconify lucide--search size-4"></span></span>
+</div>
+
+<button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
+        onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon"
+        data-variant="outline">
+    <span class="iconify lucide--sun hidden dark:block"></span>
+    <span class="iconify lucide--moon block dark:hidden"></span>
+</button>
+<a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="GitHub repository"
+   data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
+    <span class="iconify mdi--github"></span>
+</a>
+<a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="Discord channel"
+   data-side="bottom" data-align="end" aria-label="Link to Discord channel">
+    <span class="iconify fa7-brands--discord text-xs"></span>
+</a>
+            </header>
+            <main class="@container p-4 md:p-6 xl:p-12">
+                
+                <article class="relative mx-auto flex w-full max-w-3xl flex-col gap-4">
+                    <header class="border-b pb-2">
+                        <h1 class="font-mono text-2xl font-semibold leading-tight md:text-4xl">Compile Rust code and call from R</h1>
+                        
+                        
+
+
+                    </header>
+                    
+<div class="content">
+    <p><a href="https://extendr.rs/rextendr/rust-source/"><code>rust_source()</code></a> compiles and loads a single Rust file for use in R. <a href="https://extendr.rs/rextendr/rust-source/"><code>rust_function()</code></a> compiles and loads a single Rust function for use in R. <a href="https://extendr.rs/rextendr/rust-source/"><code>extendr_options()</code></a> is a helper function to make it easier to pass additional options when sourcing Rust code. It also proivdes defaults for each option and does additional type checking.</p>
+<h2 id="usage">Usage</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-16">rust_source</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  file</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  code</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  env</span><span> =</span><span class="z-l-9 z-d-16"> parent.frame</span><span>(</span><span>)</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  echo</span><span> =</span><span class="z-l-2 z-d-4"> FALSE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  quiet</span><span> =</span><span class="z-l-2 z-d-4"> FALSE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  opts</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  ...</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">rust_function</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  code</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  extendr_fn_options</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  env</span><span> =</span><span class="z-l-9 z-d-16"> parent.frame</span><span>(</span><span>)</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  echo</span><span> =</span><span class="z-l-2 z-d-4"> FALSE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  quiet</span><span> =</span><span class="z-l-2 z-d-4"> FALSE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  opts</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  ...</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">extendr_options</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  cache_build</span><span> =</span><span class="z-l-2 z-d-4"> TRUE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  dependencies</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  extendr_deps</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  features</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  generate_module_macro</span><span> =</span><span class="z-l-2 z-d-4"> TRUE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  module_name</span><span> =</span><span class="z-l-12 z-d-13"> &quot;</span><span class="z-l-12 z-d-13">rextendr</span><span class="z-l-12 z-d-13">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  patch.crates_io</span><span> =</span><span class="z-l-9 z-d-16"> getOption</span><span>(</span><span class="z-l-12 z-d-13">&quot;</span><span class="z-l-12 z-d-13">rextendr.patch.crates_io</span><span class="z-l-12 z-d-13">&quot;</span><span>)</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  profile</span><span> =</span><span class="z-l-9 z-d-16"> c</span><span>(</span><span class="z-l-12 z-d-13">&quot;</span><span class="z-l-12 z-d-13">dev</span><span class="z-l-12 z-d-13">&quot;</span><span>,</span><span class="z-l-12 z-d-13"> &quot;</span><span class="z-l-12 z-d-13">release</span><span class="z-l-12 z-d-13">&quot;</span><span>,</span><span class="z-l-12 z-d-13"> &quot;</span><span class="z-l-12 z-d-13">perf</span><span class="z-l-12 z-d-13">&quot;</span><span>)</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  toolchain</span><span> =</span><span class="z-l-9 z-d-16"> getOption</span><span>(</span><span class="z-l-12 z-d-13">&quot;</span><span class="z-l-12 z-d-13">rextendr.toolchain</span><span class="z-l-12 z-d-13">&quot;</span><span>)</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  use_dev_extendr</span><span> =</span><span class="z-l-2 z-d-4"> FALSE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  use_extendr_api</span><span> =</span><span class="z-l-2 z-d-4"> TRUE</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  use_rtools</span><span> =</span><span class="z-l-2 z-d-4"> TRUE</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7"># S3 method for class &#39;extendr_opts&#39;</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">print</span><span>(</span><span class="z-l-3 z-d-9">x</span><span>,</span><span class="z-l-3 z-d-9"> ...</span><span>)</span></span></code></pre><h2 id="arguments">Arguments</h2>
+<ul>
+<li>
+<p><strong><code>file</code></strong></p>
+<p>character scalar, input rust file to source. The file must contain its own <code>use extendr_api::prelude::*;</code> and <code>extendr_module!</code> call, as these are not generated like they are for <code>code</code>. See Details for more information.</p>
+</li>
+<li>
+<p><strong><code>code</code></strong></p>
+<p>character scalar, input rust code to be used instead of <code>file</code>.</p>
+</li>
+<li>
+<p><strong><code>env</code></strong></p>
+<p>environment, the R environment in which the wrapping functions will be defined. Default is <code>parent.frame()</code>.</p>
+</li>
+<li>
+<p><strong><code>echo</code></strong></p>
+<p>logical scalar, whether to print standard output and errors of <code>cargo</code> commands to the console. Default is <code>FALSE</code>.</p>
+</li>
+<li>
+<p><strong><code>quiet</code></strong></p>
+<p>logical scalar, whether to print <code>cli</code> errors and warnings. Default is <code>FALSE</code>.</p>
+</li>
+<li>
+<p><strong><code>opts</code></strong></p>
+<p><code>extendr_opts</code> list, set using <code>extendr_options()</code>. Default is <code>NULL</code>.</p>
+</li>
+<li>
+<p><strong><code>...</code></strong></p>
+<p>user supplied extendr options to be injected into the <code>extendr_opts</code> list (for backwards compatibility).</p>
+</li>
+<li>
+<p><strong><code>extendr_fn_options</code></strong></p>
+<p>A list of extendr function options that are inserted into the <code>#[extendr(...)]</code> attribute</p>
+</li>
+<li>
+<p><strong><code>cache_build</code></strong></p>
+<p>logical scalar, whether builds should be cached between calls to <a href="https://extendr.rs/rextendr/rust-source/"><code>rust_source()</code></a>.</p>
+</li>
+<li>
+<p><strong><code>dependencies</code></strong></p>
+<p>character vector, dependencies to be added to <code>Cargo.toml</code>.</p>
+</li>
+<li>
+<p><strong><code>extendr_deps</code></strong></p>
+<p>named list, versions of <code>extendr-*</code> crates. Defaults to <code>rextendr.extendr_deps</code> option (<code>list(`extendr-api` = "*")</code>) if <code>use_dev_extendr</code> is not <code>TRUE</code>, otherwise, uses <code>rextendr.extendr_dev_deps</code> option (<code>list(`extendr-api` = list(git = "https://github.com/extendr/extendr")</code>).</p>
+</li>
+<li>
+<p><strong><code>features</code></strong></p>
+<p>character vector, <code>extendr-api</code> features that should be enabled. Supported values are <code>"ndarray"</code>, <code>"faer"</code>, <code>"either"</code>, <code>"num-complex"</code>, <code>"serde"</code>, and <code>"graphics"</code>. Unknown features will produce a warning if <code>quiet</code> is not <code>TRUE</code>.</p>
+</li>
+<li>
+<p><strong><code>generate_module_macro</code></strong></p>
+<p>logical scalar, whether the Rust module macro should be automatically generated from the code. Default is <code>TRUE</code>. Ignored for Rust source provided via <code>file</code>. Note that macro generation may fail in complex cases, for example, if <code>#[extendr]</code> is used inside <code>macro_rules!</code>. In that case, set <code>generate_module_macro = FALSE</code> and write the <code>extendr_module!</code> block by hand.</p>
+</li>
+<li>
+<p><strong><code>module_name</code></strong></p>
+<p>character scalar, name of the module defined in the Rust source via <code>extendr_module!</code>. Default is <code>"rextendr"</code>. If <code>generate_module_macro</code> is <code>FALSE</code> or if <code>file</code> is specified, should <em>match exactly</em> the name of the module defined in the source.</p>
+</li>
+<li>
+<p><strong><code>patch.crates_io</code></strong></p>
+<p>a named list where the name corresponds with the dependency to be patched and the values are a named list of dependency values—e.g. <code>git = "https://github.com/org/repo</code>.</p>
+</li>
+<li>
+<p><strong><code>profile</code></strong></p>
+<p>character scalar, Rust profile. Can be either <code>"dev"</code>, <code>"release"</code> or <code>"perf"</code>. The default, <code>"dev"</code>, compiles faster but produces slower code.</p>
+</li>
+<li>
+<p><strong><code>toolchain</code></strong></p>
+<p>character scalar, Rust toolchain. The default, <code>NULL</code>, compiles with the system default toolchain. Accepts valid Rust toolchain qualifiers, such as <code>"nightly"</code>, or (on Windows) <code>"stable-msvc"</code>.</p>
+</li>
+<li>
+<p><strong><code>use_dev_extendr</code></strong></p>
+<p>logical scalar, whether to use development version of <code>extendr</code>. Has no effect if <code>extendr_deps</code> are set.</p>
+</li>
+<li>
+<p><strong><code>use_extendr_api</code></strong></p>
+<p>logical scalar, whether <code>use extendr_api::prelude::*;</code> should be added at the top of the Rust source provided via <code>code</code>. Default is <code>TRUE</code>. Ignored for Rust source provided via <code>file</code>.</p>
+</li>
+<li>
+<p><strong><code>use_rtools</code></strong></p>
+<p>logical scalar, whether to append the path to Rtools to the <code>PATH</code> variable on Windows using the <code>RTOOLS4X_HOME</code> environment variable (if it is set). The appended path depends on the process architecture. Does nothing on other platforms.</p>
+</li>
+<li>
+<p><strong><code>x</code></strong></p>
+<p>an <code>extendr_opts</code> list</p>
+</li>
+</ul>
+<h2 id="value">Value</h2>
+<p>For <code>rust_source()</code> and <code>rust_function()</code>, the result from <a rel="external" href="https://rdrr.io/r/base/dyn.load.html"><code>dyn.load()</code></a>, which is an object of class <code>DLLInfo</code>. See <a rel="external" href="https://rdrr.io/r/base/getLoadedDLLs.html"><code>getLoadedDLLs()</code></a> for more details. For <code>extendr_options()</code>, an <code>extendr_opts</code> list.</p>
+<h2 id="details">Details</h2>
+<p>The extendr crate requires that all functions be registered with <code>extendr_module!</code> so that R <code>.Call()</code> wrappers can be generated and the Rust code can be called in R. When you pass a string of Rust code to <code>code</code>, rextendr will scan your code for the <code>#[extendr]</code> macro, collect functions and impls, and generate the <code>extendr_module!</code> for you. When you pass a path to <code>file</code>, you must manually insert <code>extendr_module!</code> in <code>file</code> yourself, just as you would when developing an R package with Rust code. If you pass a string to <code>code</code> and set <code>generate_module_macro = FALSE</code>, that is basically equivalent to using <code>file</code>, but with a string, meaning you will have to insert the module yourself in that case, too.</p>
+<h2 id="examples">Examples</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-5 z-d-7"># creating a single rust function</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">rust_function</span><span>(</span><span class="z-l-12 z-d-13">&quot;</span><span class="z-l-12 z-d-13">fn add(a:f64, b:f64) -&gt; f64 { a + b }</span><span class="z-l-12 z-d-13">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">add</span><span>(</span><span class="z-l-7 z-d-10">2.5</span><span>,</span><span class="z-l-7 z-d-10"> 4.7</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7"># creating multiple rust functions at once</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">code</span><span> &lt;-</span><span class="z-l-12 z-d-13"> r&quot;(</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">#[extendr]</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">fn hello() -&gt; &amp;&#39;static str {</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    &quot;Hello, world!&quot;</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">#[extendr]</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">fn test( a: &amp;str, b: i64) {</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    rprintln!(&quot;Data sent to Rust: {}, {}&quot;, a, b);</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">}</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">)&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">rust_source</span><span>(</span><span class="z-l-3 z-d-9">code</span><span> =</span><span class="z-l-3 z-d-9"> code</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">hello</span><span>(</span><span>)</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">test</span><span>(</span><span class="z-l-12 z-d-13">&quot;</span><span class="z-l-12 z-d-13">a string</span><span class="z-l-12 z-d-13">&quot;</span><span>,</span><span class="z-l-7 z-d-10"> 42</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7"># use case with an external dependency: a function that converts</span></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7"># markdown text to html, using the `pulldown_cmark` crate.</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">code</span><span> &lt;-</span><span class="z-l-12 z-d-13"> r&quot;(</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">  use pulldown_cmark::{Parser, Options, html};</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">  #[extendr]</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">  fn md_to_html(input: &amp;str) -&gt; String {</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    let mut options = Options::empty();</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    options.insert(Options::ENABLE_TABLES);</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    let parser = Parser::new_ext(input, options);</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    let mut output = String::new();</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    html::push_html(&amp;mut output, parser);</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">    output</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">  }</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">)&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">rust_source</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  code</span><span> =</span><span class="z-l-3 z-d-9"> code</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  opts</span><span> =</span><span class="z-l-9 z-d-16"> extendr_options</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">    dependencies</span><span> =</span><span class="z-l-9 z-d-16"> list</span><span>(</span><span class="z-l-3 z-d-9">`</span><span class="z-l-3 z-d-9">pulldown-cmark</span><span class="z-l-3 z-d-9">`</span><span> =</span><span class="z-l-12 z-d-13"> &quot;</span><span class="z-l-12 z-d-13">0.8</span><span class="z-l-12 z-d-13">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">md_text</span><span> &lt;-</span><span class="z-l-12 z-d-13"> &quot;</span><span class="z-l-12 z-d-13"># The story of the fox</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">The quick brown fox **jumps over** the lazy dog.</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">The quick *brown fox* jumps over the lazy dog.</span><span class="z-l-12 z-d-13">&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">md_to_html</span><span>(</span><span class="z-l-3 z-d-9">md_text</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7"># use the development version of `extendr-api` from GitHub</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">rust_function</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-12 z-d-13">  &quot;</span><span class="z-l-12 z-d-13">fn add(a: f64, b: f64) -&gt; f64 { a + b }</span><span class="z-l-12 z-d-13">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">  opts</span><span> =</span><span class="z-l-9 z-d-16"> extendr_options</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">    patch.crates_io</span><span> =</span><span class="z-l-9 z-d-16"> list</span><span>(</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-9">      `</span><span class="z-l-3 z-d-9">extendr-api</span><span class="z-l-3 z-d-9">`</span><span> =</span><span class="z-l-9 z-d-16"> list</span><span>(</span><span class="z-l-3 z-d-9">git</span><span> =</span><span class="z-l-12 z-d-13"> &quot;</span><span class="z-l-12 z-d-13">https://github.com/extendr/extendr</span><span class="z-l-12 z-d-13">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>    )</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-l-5 z-d-7"># see default options</span></span>
+<span class="giallo-l"><span class="z-l-9 z-d-16">extendr_options</span><span>(</span><span>)</span></span></code></pre>
+    
+</div>
+
+                    <aside class="absolute left-full top-0 ml-8 hidden h-full w-60 text-sm @min-[82rem]:block">
+
+<nav aria-label="On this page"
+     class="sticky top-[var(--header-h,5rem)] py-4 [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_a]:inline-block [&_a]:pl-4 [&_a]:text-muted-foreground [&_a]:transition-colors [&_a]:hover:text-foreground">
+    <h4 class="font-medium uppercase">On this page</h4>
+    <ul class="py-2 border-l">
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/rust-source/#usage" class="toc-link">Usage</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/rust-source/#arguments" class="toc-link">Arguments</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/rust-source/#value" class="toc-link">Value</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/rust-source/#details" class="toc-link">Details</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/rust-source/#examples" class="toc-link">Examples</a>
+            
+        </li>
+        
+    </ul>
+</nav>
+
+</aside>
+                </article>
+                
+            </main>
+        </div>
+    </body>
+</html>

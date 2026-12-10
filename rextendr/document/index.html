@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en" class="dark scrollbar-gutter-stable">
+    <head>
+        
+        
+        
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        
+        
+        
+        <title>Compile Rust code and generate package documentation. | extendr</title>
+
+        <meta name="description" content="" />
+        <link rel="canonical" href="https://extendr.rs/rextendr/document/" />
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="extendr" />
+        <meta property="og:title" content="Compile Rust code and generate package documentation. | extendr" />
+        <meta property="og:description" content="" />
+        <meta property="og:url" content="https://extendr.rs/rextendr/document/" />
+        <meta property="og:image" content="https://extendr.rs/images/r-and-happy-ferris.svg" />
+
+        <!-- Tailwind + Basecoat CSS -->
+        <link rel="stylesheet"
+              href="https://extendr.rs/style.css" />
+
+        <!-- Determine theme before loading syntax highlighting -->
+        <script>
+            (() => {
+                const stored = localStorage.getItem("themeMode");
+                // Use stored preference if exists, otherwise always default to dark
+                const isDark = stored ? stored === "dark" : true;
+                document.documentElement.classList.toggle("dark", isDark);
+            })();
+        </script>
+
+        <!-- Syntax highlighting themes (both loaded; inactive one disabled by pre-paint script) -->
+        <link rel="stylesheet" href="https://extendr.rs/giallo-light.css" id="giallo-light" />
+        <link rel="stylesheet" href="https://extendr.rs/giallo-dark.css" id="giallo-dark" />
+
+        <!-- Toggle syntax highlighting -->
+        <script defer>
+            (() => {
+                const apply = (dark) => {
+                    document.documentElement.classList.toggle("dark", dark);
+
+                    // Toggle syntax highlighting themes via media attribute
+                    const darkSyntax = document.getElementById("giallo-dark");
+                    const lightSyntax = document.getElementById("giallo-light");
+                    if (darkSyntax && lightSyntax) {
+                        darkSyntax.media = dark ? "all" : "not all";
+                        lightSyntax.media = dark ? "not all" : "all";
+                    }
+
+                    try {
+                        localStorage.setItem(
+                            "themeMode",
+                            dark ? "dark" : "light",
+                        );
+                    } catch (_) { }
+                };
+
+                document.addEventListener("basecoat:theme", (event) => {
+                    const mode = event.detail?.mode;
+                    apply(
+                        mode === "dark" ? true : mode === "light"
+                            ? false : !document.documentElement.classList.contains("dark"),
+                    );
+                });
+
+                apply(document.documentElement.classList.contains("dark"));
+            })();
+        </script>
+
+        <!-- Basecoat ui functionality -->
+        <script src="https://extendr.rs/js/basecoat.min.js" defer></script>
+        <script src="https://extendr.rs/js/dropdown-menu.min.js" defer></script>
+        <script src="https://extendr.rs/js/sidebar.min.js" defer></script>
+        <script src="https://extendr.rs/js/popover.min.js" defer></script>
+        <script src="https://extendr.rs/js/tabs.min.js" defer></script>
+        <script src="https://extendr.rs/js/accordion.js" defer></script>
+        <script>window.SEARCH_INDEX_URL = "https://extendr.rs/search_index.en.json";</script>
+        <script src="https://extendr.rs/js/search.js" defer></script>
+        <script src="https://extendr.rs/js/filter-list.js" defer></script>
+        <script src="https://extendr.rs/js/copy.js" defer></script>
+
+        <script>
+            (() => {
+                const KEY = "sidebarScrollTop";
+                const select = () => document.querySelector("aside.sidebar section");
+
+                const restore = () => {
+                    const el = select();
+                    if (!el) return;
+                    const v = sessionStorage.getItem(KEY);
+                    if (v !== null) el.scrollTop = parseInt(v, 10);
+                };
+
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", restore);
+                } else {
+                    restore();
+                }
+
+                window.addEventListener("pagehide", () => {
+                    const el = select();
+                    if (!el) return;
+                    sessionStorage.setItem(KEY, String(el.scrollTop));
+                });
+            })();
+        </script>
+
+        
+    </head>
+    <body>
+        
+<aside class="bc sidebar" data-side="left" >
+    <nav aria-label="Sidebar navigation">
+        <header>
+<a href="/" class="btn p-2 h-12 w-full justify-start text-xl items-baseline font-mono" data-variant="ghost">
+    extendr <span class="text-sm text-muted-foreground">v0.9.0</span>
+</a>
+</header>
+        <section class="scrollbar">
+    <div class="bc" role="group" aria-labelledby="sidebar-group-getting-started">
+    <h3 id="sidebar-group-getting-started" class="uppercase">Getting started</h3>
+    <ul>
+        <li class="bc">
+    <a href="https://extendr.rs/introduction/"><span class="iconify lucide--info"></span><span>Introduction</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/installation/"><span class="iconify lucide--terminal"></span><span>Installation</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/example/"><span class="iconify lucide--package"></span><span>Example</span>
+    </a>
+</li>
+
+    </ul>
+</div>
+
+    <div class="bc" role="group" aria-labelledby="sidebar-group-api-reference">
+    <h3 id="sidebar-group-api-reference" class="uppercase">API Reference</h3>
+    <ul>
+        <li class="bc">
+    <a href="https://extendr.rs/extendr/"><span class="iconify mdi--language-rust text-base"></span><span>extendr</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/rextendr/"><span class="iconify mdi--language-r text-base"></span><span>rextendr</span>
+    </a>
+</li>
+
+    </ul>
+</div>
+
+    <div class="bc" role="group" aria-labelledby="sidebar-group-community">
+    <h3 id="sidebar-group-community" class="uppercase">Community</h3>
+    <ul>
+        <li class="bc">
+    <a href="https://extendr.rs/blog/"><span class="iconify lucide--rss"></span><span>Blog</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://extendr.rs/awesome/"><span class="iconify lucide--sparkles"></span><span>Awesome Extendr</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://discord.gg/7hmApuc"><span class="iconify fa7-brands--discord"></span><span>Discord</span>
+    </a>
+</li>
+
+        <li class="bc">
+    <a href="https://github.com/extendr/extendr"><span class="iconify mdi--github"></span><span>GitHub</span>
+    </a>
+</li>
+
+    </ul>
+</div>
+
+    <div class="bc" role="group" aria-labelledby="sidebar-group-guides">
+    <h3 id="sidebar-group-guides" class="uppercase">Guides</h3>
+    <ul>
+        <li class="bc">
+    <details id="sidebar-submenu-development" >
+        <summary aria-controls="sidebar-submenu-development-content"><span>Development</span>
+        </summary>
+        <ul id="sidebar-submenu-development-content">
+            <li class="bc">
+    <a href="https://extendr.rs/development/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/data-types/"><span>R to Rust type mapping</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/extendr-macro/"><span>Using Rust types in R</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/collections/"><span>Using HashMaps</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/into-list/"><span>Rust Structs to Lists</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/default-args/"><span>Default function arguments</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/package-structure/"><span>Project Structure</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/serde-integration/"><span>`serde` integration</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/webr/"><span>Building for WebR</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/development/tokio/"><span>Async with Tokio</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+        <li class="bc">
+    <details id="sidebar-submenu-publishing" >
+        <summary aria-controls="sidebar-submenu-publishing-content"><span>Publishing</span>
+        </summary>
+        <ul id="sidebar-submenu-publishing-content">
+            <li class="bc">
+    <a href="https://extendr.rs/publishing/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/publishing/cran-publishing/"><span>Publish to CRAN</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/publishing/cran-msrv/"><span>CRAN MSRV</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+        <li class="bc">
+    <details id="sidebar-submenu-rust-tutorials" >
+        <summary aria-controls="sidebar-submenu-rust-tutorials-content"><span>Rust Tutorials</span>
+        </summary>
+        <ul id="sidebar-submenu-rust-tutorials-content">
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/hello-world/"><span>Hello, World!</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/types/"><span>Basic Types</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/control-flow/"><span>Control Flow</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/collections/"><span>Collections</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/loops/"><span>Loops</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/mutability/"><span>Mutability</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/functions/"><span>Functions</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/ownership/"><span>Ownership</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/iterators/"><span>Iterators</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/structures/"><span>Structures</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/implementations/"><span>Implementations</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/rust-intro/enumerations/"><span>Enumerations</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+        <li class="bc">
+    <details id="sidebar-submenu-contributing" >
+        <summary aria-controls="sidebar-submenu-contributing-content"><span>Contributing</span>
+        </summary>
+        <ul id="sidebar-submenu-contributing-content">
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/"><span>Overview</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/writing-code/"><span>Writing Code</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/documenting-code/"><span>Documenting Code</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/testing-code/"><span>Testing Code</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/extendr-internals/"><span>extendr Internals</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/rextendr-internals/"><span>rextendr Internals</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/colors-and-fonts/"><span>Colors and Fonts</span>
+    </a>
+</li>
+
+            <li class="bc">
+    <a href="https://extendr.rs/contributing/user-guide-pages/"><span>User Guide Pages</span>
+    </a>
+</li>
+
+        </ul>
+    </details>
+</li>
+
+    </ul>
+</div>
+
+</section>
+    </nav>
+</aside>
+
+        <div>
+            <header class="bg-sidebar sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4">
+                <button type="button" onclick="document.querySelector('.sidebar').toggle()"
+        aria-label="Toggle sidebar" data-tooltip="Toggle sidebar"
+        data-side="bottom" data-align="start" class="btn mr-auto size-7 -ml-1.5" data-size="icon-sm"
+        data-variant="ghost">
+    <span class="iconify lucide--sidebar"></span>
+</button>
+
+<div class="bc input-group h-8 w-auto">
+    <input id="input-with-text" type="search" placeholder="Search the docs" aria-label="Search the docs">
+    <span data-align="start" aria-hidden="true"><span class="iconify lucide--search size-4"></span></span>
+</div>
+
+<button type="button" aria-label="Toggle dark mode" data-tooltip="Toggle dark mode" data-side="bottom"
+        onclick="document.dispatchEvent(new CustomEvent('basecoat:theme'))" class="btn size-8" data-size="icon"
+        data-variant="outline">
+    <span class="iconify lucide--sun hidden dark:block"></span>
+    <span class="iconify lucide--moon block dark:hidden"></span>
+</button>
+<a href="https://github.com/extendr/extendr" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="GitHub repository"
+   data-side="bottom" data-align="end" aria-label="Link to GitHub repository">
+    <span class="iconify mdi--github"></span>
+</a>
+<a href="https://discord.gg/7hmApuc" class="btn size-8" data-size="icon" data-variant="outline" target="_blank"
+   rel="noopener noreferrer"
+   data-tooltip="Discord channel"
+   data-side="bottom" data-align="end" aria-label="Link to Discord channel">
+    <span class="iconify fa7-brands--discord text-xs"></span>
+</a>
+            </header>
+            <main class="@container p-4 md:p-6 xl:p-12">
+                
+                <article class="relative mx-auto flex w-full max-w-3xl flex-col gap-4">
+                    <header class="border-b pb-2">
+                        <h1 class="font-mono text-2xl font-semibold leading-tight md:text-4xl">Compile Rust code and generate package documentation.</h1>
+                        
+                        
+
+
+                    </header>
+                    
+<div class="content">
+    <p><a rel="external" href="https://lifecycle.r-lib.org/articles/stages.html#deprecated"><img src="../images/lifecycle-deprecated.svg" alt="[Deprecated]" /></a></p>
+<p>As of <code>rextendr</code> 0.4.0, this function is no longer strictly necessary. Packages created with <a href="https://extendr.rs/rextendr/use-extendr/"><code>use_extendr()</code></a> now include a <code>document</code> binary that generates <code>R/extendr-wrappers.R</code> as part of the normal <code>cargo build</code> step, so <a rel="external" href="https://rdrr.io/pkg/devtools/man/document.html"><code>devtools::document()</code></a> works directly without any <code>rextendr</code>-specific pre-processing. <code>rextendr::document()</code> is retained for backwards compatibility.</p>
+<p><code>rextendr::document()</code> updates the package documentation for an R package that uses <code>extendr</code> code. It is a wrapper for <a rel="external" href="https://rdrr.io/pkg/devtools/man/document.html"><code>devtools::document()</code></a>.</p>
+<h2 id="usage">Usage</h2>
+<pre class="giallo z-l-code z-d-code" ><code data-lang="r"><span class="giallo-l"><span class="z-l-9 z-d-16">document</span><span>(</span><span class="z-l-3 z-d-9">pkg</span><span> =</span><span class="z-l-12 z-d-13"> &quot;</span><span class="z-l-12 z-d-13">.</span><span class="z-l-12 z-d-13">&quot;</span><span>,</span><span class="z-l-3 z-d-9"> quiet</span><span> =</span><span class="z-l-2 z-d-4"> FALSE</span><span>,</span><span class="z-l-3 z-d-9"> roclets</span><span> =</span><span class="z-l-2 z-d-4"> NULL</span><span>)</span></span></code></pre><h2 id="arguments">Arguments</h2>
+<ul>
+<li>
+<p><strong><code>pkg</code></strong></p>
+<p>The package to use, can be a file path to the package or a package object. See <a rel="external" href="https://rdrr.io/pkg/devtools/man/as.package.html"><code>as.package()</code></a> for more information.</p>
+</li>
+<li>
+<p><strong><code>quiet</code></strong></p>
+<p>if <code>TRUE</code> suppresses output from this function.</p>
+</li>
+<li>
+<p><strong><code>roclets</code></strong></p>
+<p>Character vector of roclet names to use with package. The default, <code>NULL</code>, uses the roxygen <code>roclets</code> option, which defaults to <code>c("collate", "namespace", "rd")</code>.</p>
+</li>
+</ul>
+<h2 id="value">Value</h2>
+<p>No return value, called for side effects.</p>
+
+    
+</div>
+
+                    <aside class="absolute left-full top-0 ml-8 hidden h-full w-60 text-sm @min-[82rem]:block">
+
+<nav aria-label="On this page"
+     class="sticky top-[var(--header-h,5rem)] py-4 [&_ul]:space-y-2 [&_ul]:my-2 [&_ul]:ml-2 [&_ul]:list-none [&_a]:inline-block [&_a]:pl-4 [&_a]:text-muted-foreground [&_a]:transition-colors [&_a]:hover:text-foreground">
+    <h4 class="font-medium uppercase">On this page</h4>
+    <ul class="py-2 border-l">
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/document/#usage" class="toc-link">Usage</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/document/#arguments" class="toc-link">Arguments</a>
+            
+        </li>
+        
+        <li>
+            <a href="https://extendr.rs/rextendr/document/#value" class="toc-link">Value</a>
+            
+        </li>
+        
+    </ul>
+</nav>
+
+</aside>
+                </article>
+                
+            </main>
+        </div>
+    </body>
+</html>
