@@ -102,6 +102,66 @@
         <loc>https://extendr.rs/publishing/cran-publishing/</loc>
     </url>
     <url>
+        <loc>https://extendr.rs/rextendr/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/cargo/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/clean/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/cran/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/document/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/eng-extendr/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/read-cargo-metadata/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/register-extendr/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/rust-eval/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/rust-sitrep/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/rust-source/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/to-toml/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/update-scaffold/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/use-crate/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/use-extendr-badge/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/use-extendr/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/use-msrv/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/use-vscode/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/vendor-crates/</loc>
+    </url>
+    <url>
+        <loc>https://extendr.rs/rextendr/write-license-note/</loc>
+    </url>
+    <url>
         <loc>https://extendr.rs/rust-intro/</loc>
     </url>
     <url>
