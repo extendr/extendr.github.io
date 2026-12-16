@@ -65,7 +65,7 @@
 <a href=#65 id=65 data-nosnippet>65</a></span><span class="kw">use </span>ndarray::prelude::<span class="kw-2">*</span>;
 <a href=#66 id=66 data-nosnippet>66</a><span class="kw">use </span>ndarray::{Data, ShapeBuilder};
 <a href=#67 id=67 data-nosnippet>67</a>
-<a href=#68 id=68 data-nosnippet>68</a><span class="kw">use </span><span class="kw">crate</span>::prelude::{c64, dim_symbol, Rcplx, Rfloat, Rint};
+<a href=#68 id=68 data-nosnippet>68</a><span class="kw">use </span><span class="kw">crate</span>::prelude::{c64, Rcplx, Rfloat, Rint, Symbol};
 <a href=#69 id=69 data-nosnippet>69</a><span class="kw">use crate</span>::<span class="kw-2">*</span>;
 <a href=#70 id=70 data-nosnippet>70</a>
 <a href=#71 id=71 data-nosnippet>71</a><span class="macro">macro_rules!</span> make_array_view_1 {
@@ -167,7 +167,7 @@
 <a href=#167 id=167 data-nosnippet>167</a>            </span>.copied()
 <a href=#168 id=168 data-nosnippet>168</a>            .collect::&lt;Robj&gt;();
 <a href=#169 id=169 data-nosnippet>169</a>        result.set_attrib(
-<a href=#170 id=170 data-nosnippet>170</a>            dim_symbol(),
+<a href=#170 id=170 data-nosnippet>170</a>            Symbol::dim(),
 <a href=#171 id=171 data-nosnippet>171</a>            value
 <a href=#172 id=172 data-nosnippet>172</a>                .shape()
 <a href=#173 id=173 data-nosnippet>173</a>                .iter()

@@ -720,7 +720,7 @@
 <a href=#720 id=720 data-nosnippet>720</a>    /// }
 <a href=#721 id=721 data-nosnippet>721</a>    /// ```
 <a href=#722 id=722 data-nosnippet>722</a>    </span><span class="kw">fn </span>names(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;StrIter&gt; {
-<a href=#723 id=723 data-nosnippet>723</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(names) = <span class="self">self</span>.get_attrib(wrapper::symbol::names_symbol()) {
+<a href=#723 id=723 data-nosnippet>723</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(names) = <span class="self">self</span>.get_attrib(Symbol::names()) {
 <a href=#724 id=724 data-nosnippet>724</a>            names.as_str_iter()
 <a href=#725 id=725 data-nosnippet>725</a>        } <span class="kw">else </span>{
 <a href=#726 id=726 data-nosnippet>726</a>            <span class="prelude-val">None
@@ -729,7 +729,7 @@
 <a href=#729 id=729 data-nosnippet>729</a>
 <a href=#730 id=730 data-nosnippet>730</a>    <span class="doccomment">/// Return true if this object has an attribute called `names`.
 <a href=#731 id=731 data-nosnippet>731</a>    </span><span class="kw">fn </span>has_names(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool {
-<a href=#732 id=732 data-nosnippet>732</a>        <span class="self">self</span>.has_attrib(wrapper::symbol::names_symbol())
+<a href=#732 id=732 data-nosnippet>732</a>        <span class="self">self</span>.has_attrib(Symbol::names())
 <a href=#733 id=733 data-nosnippet>733</a>    }
 <a href=#734 id=734 data-nosnippet>734</a>
 <a href=#735 id=735 data-nosnippet>735</a>    <span class="doccomment">/// Set the `names` attribute from a string iterator.
@@ -759,7 +759,7 @@
 <a href=#759 id=759 data-nosnippet>759</a>        } <span class="kw">else if </span>robj.len() != <span class="self">self</span>.len() {
 <a href=#760 id=760 data-nosnippet>760</a>            <span class="prelude-val">Err</span>(Error::NamesLengthMismatch(robj))
 <a href=#761 id=761 data-nosnippet>761</a>        } <span class="kw">else </span>{
-<a href=#762 id=762 data-nosnippet>762</a>            <span class="self">self</span>.set_attrib(wrapper::symbol::names_symbol(), robj)
+<a href=#762 id=762 data-nosnippet>762</a>            <span class="self">self</span>.set_attrib(Symbol::names(), robj)
 <a href=#763 id=763 data-nosnippet>763</a>        }
 <a href=#764 id=764 data-nosnippet>764</a>    }
 <a href=#765 id=765 data-nosnippet>765</a>
@@ -774,7 +774,7 @@
 <a href=#774 id=774 data-nosnippet>774</a>    /// }
 <a href=#775 id=775 data-nosnippet>775</a>    /// ```
 <a href=#776 id=776 data-nosnippet>776</a>    </span><span class="kw">fn </span>dim(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;Integers&gt; {
-<a href=#777 id=777 data-nosnippet>777</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(dim) = <span class="self">self</span>.get_attrib(wrapper::symbol::dim_symbol()) {
+<a href=#777 id=777 data-nosnippet>777</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(dim) = <span class="self">self</span>.get_attrib(Symbol::dim()) {
 <a href=#778 id=778 data-nosnippet>778</a>            Integers::try_from(<span class="kw-2">&amp;</span>dim).ok()
 <a href=#779 id=779 data-nosnippet>779</a>        } <span class="kw">else </span>{
 <a href=#780 id=780 data-nosnippet>780</a>            <span class="prelude-val">None
@@ -791,7 +791,7 @@
 <a href=#791 id=791 data-nosnippet>791</a>    /// }
 <a href=#792 id=792 data-nosnippet>792</a>    /// ```
 <a href=#793 id=793 data-nosnippet>793</a>    </span><span class="kw">fn </span>dimnames(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;ListIter&gt; {
-<a href=#794 id=794 data-nosnippet>794</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(names) = <span class="self">self</span>.get_attrib(wrapper::symbol::dimnames_symbol()) {
+<a href=#794 id=794 data-nosnippet>794</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(names) = <span class="self">self</span>.get_attrib(Symbol::dimnames()) {
 <a href=#795 id=795 data-nosnippet>795</a>            List::try_from(<span class="kw-2">&amp;</span>names).ok().map(|v| v.values())
 <a href=#796 id=796 data-nosnippet>796</a>        } <span class="kw">else </span>{
 <a href=#797 id=797 data-nosnippet>797</a>            <span class="prelude-val">None
@@ -808,7 +808,7 @@
 <a href=#808 id=808 data-nosnippet>808</a>    /// }
 <a href=#809 id=809 data-nosnippet>809</a>    /// ```
 <a href=#810 id=810 data-nosnippet>810</a>    </span><span class="kw">fn </span>class(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;StrIter&gt; {
-<a href=#811 id=811 data-nosnippet>811</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(class) = <span class="self">self</span>.get_attrib(wrapper::symbol::class_symbol()) {
+<a href=#811 id=811 data-nosnippet>811</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(class) = <span class="self">self</span>.get_attrib(Symbol::class()) {
 <a href=#812 id=812 data-nosnippet>812</a>            class.as_str_iter()
 <a href=#813 id=813 data-nosnippet>813</a>        } <span class="kw">else </span>{
 <a href=#814 id=814 data-nosnippet>814</a>            <span class="prelude-val">None
@@ -835,7 +835,7 @@
 <a href=#835 id=835 data-nosnippet>835</a>        T::Item: ToVectorValue + AsRef&lt;str&gt;,
 <a href=#836 id=836 data-nosnippet>836</a>    {
 <a href=#837 id=837 data-nosnippet>837</a>        <span class="kw">let </span>iter = class.into_iter();
-<a href=#838 id=838 data-nosnippet>838</a>        <span class="self">self</span>.set_attrib(wrapper::symbol::class_symbol(), iter.collect::&lt;Robj&gt;())
+<a href=#838 id=838 data-nosnippet>838</a>        <span class="self">self</span>.set_attrib(Symbol::class(), iter.collect::&lt;Robj&gt;())
 <a href=#839 id=839 data-nosnippet>839</a>    }
 <a href=#840 id=840 data-nosnippet>840</a>
 <a href=#841 id=841 data-nosnippet>841</a>    <span class="doccomment">/// Return true if this object has this class attribute.
@@ -865,7 +865,7 @@
 <a href=#865 id=865 data-nosnippet>865</a>    /// }
 <a href=#866 id=866 data-nosnippet>866</a>    /// ```
 <a href=#867 id=867 data-nosnippet>867</a>    </span><span class="kw">fn </span>levels(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;StrIter&gt; {
-<a href=#868 id=868 data-nosnippet>868</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(levels) = <span class="self">self</span>.get_attrib(wrapper::symbol::levels_symbol()) {
+<a href=#868 id=868 data-nosnippet>868</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(levels) = <span class="self">self</span>.get_attrib(Symbol::levels()) {
 <a href=#869 id=869 data-nosnippet>869</a>            levels.as_str_iter()
 <a href=#870 id=870 data-nosnippet>870</a>        } <span class="kw">else </span>{
 <a href=#871 id=871 data-nosnippet>871</a>            <span class="prelude-val">None

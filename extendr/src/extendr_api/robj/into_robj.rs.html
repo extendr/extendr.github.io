@@ -711,7 +711,7 @@
 <a href=#711 id=711 data-nosnippet>711</a>                prod
 <a href=#712 id=712 data-nosnippet>712</a>            )));
 <a href=#713 id=713 data-nosnippet>713</a>        }
-<a href=#714 id=714 data-nosnippet>714</a>        vector.set_attrib(wrapper::symbol::dim_symbol(), dims.iter().collect::&lt;Robj&gt;())<span class="question-mark">?</span>;
+<a href=#714 id=714 data-nosnippet>714</a>        vector.set_attrib(Symbol::dim(), dims.iter().collect::&lt;Robj&gt;())<span class="question-mark">?</span>;
 <a href=#715 id=715 data-nosnippet>715</a>        <span class="kw">let </span>_data = vector.as_typed_slice().ok_or(Error::Other(
 <a href=#716 id=716 data-nosnippet>716</a>            <span class="string">"Unknown error in converting to slice"</span>.to_string(),
 <a href=#717 id=717 data-nosnippet>717</a>        ))<span class="question-mark">?</span>;
