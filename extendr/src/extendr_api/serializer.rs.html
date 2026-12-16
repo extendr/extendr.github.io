@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `extendr-api/src/serializer.rs`."><title>serializer.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="extendr_api" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (a27f10be2 2026-12-13)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">extendr_api/</div>serializer.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! See &lt;https://serde.rs/impl-serializer.html&gt;
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `extendr-api/src/serializer.rs`."><title>serializer.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="extendr_api" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (2c3183f9c 2026-12-15)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">extendr_api/</div>serializer.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! See &lt;https://serde.rs/impl-serializer.html&gt;
 <a href=#2 id=2 data-nosnippet>2</a>
 <a href=#3 id=3 data-nosnippet>3</a></span><span class="kw">use </span><span class="kw">crate</span>::error::{Error, <span class="prelude-ty">Result</span>};
 <a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span><span class="kw">crate</span>::na::CanBeNA;
@@ -693,85 +693,83 @@
 <a href=#693 id=693 data-nosnippet>693</a>    <span class="kw">where
 <a href=#694 id=694 data-nosnippet>694</a>        </span>S: ser::Serializer,
 <a href=#695 id=695 data-nosnippet>695</a>    {
-<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw">let </span>bytes = <span class="self">self
-<a href=#697 id=697 data-nosnippet>697</a>            </span>.as_robj()
-<a href=#698 id=698 data-nosnippet>698</a>            .as_raw_slice()
-<a href=#699 id=699 data-nosnippet>699</a>            .ok_or_else(|| ser::Error::custom(<span class="string">"expected a raw vector"</span>))<span class="question-mark">?</span>;
-<a href=#700 id=700 data-nosnippet>700</a>        serializer.serialize_bytes(bytes)
-<a href=#701 id=701 data-nosnippet>701</a>    }
-<a href=#702 id=702 data-nosnippet>702</a>}
-<a href=#703 id=703 data-nosnippet>703</a>
-<a href=#704 id=704 data-nosnippet>704</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Rint {
-<a href=#705 id=705 data-nosnippet>705</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
-<a href=#706 id=706 data-nosnippet>706</a>    <span class="kw">where
-<a href=#707 id=707 data-nosnippet>707</a>        </span>S: ser::Serializer,
-<a href=#708 id=708 data-nosnippet>708</a>    {
-<a href=#709 id=709 data-nosnippet>709</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = (<span class="kw-2">*</span><span class="self">self</span>).into() {
-<a href=#710 id=710 data-nosnippet>710</a>            serializer.serialize_i32(v)
-<a href=#711 id=711 data-nosnippet>711</a>        } <span class="kw">else </span>{
-<a href=#712 id=712 data-nosnippet>712</a>            serializer.serialize_unit()
-<a href=#713 id=713 data-nosnippet>713</a>        }
-<a href=#714 id=714 data-nosnippet>714</a>    }
-<a href=#715 id=715 data-nosnippet>715</a>}
-<a href=#716 id=716 data-nosnippet>716</a>
-<a href=#717 id=717 data-nosnippet>717</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Rfloat {
-<a href=#718 id=718 data-nosnippet>718</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
-<a href=#719 id=719 data-nosnippet>719</a>    <span class="kw">where
-<a href=#720 id=720 data-nosnippet>720</a>        </span>S: ser::Serializer,
-<a href=#721 id=721 data-nosnippet>721</a>    {
-<a href=#722 id=722 data-nosnippet>722</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = (<span class="kw-2">*</span><span class="self">self</span>).into() {
-<a href=#723 id=723 data-nosnippet>723</a>            serializer.serialize_f64(v)
-<a href=#724 id=724 data-nosnippet>724</a>        } <span class="kw">else </span>{
-<a href=#725 id=725 data-nosnippet>725</a>            serializer.serialize_unit()
-<a href=#726 id=726 data-nosnippet>726</a>        }
-<a href=#727 id=727 data-nosnippet>727</a>    }
-<a href=#728 id=728 data-nosnippet>728</a>}
-<a href=#729 id=729 data-nosnippet>729</a>
-<a href=#730 id=730 data-nosnippet>730</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Rbool {
-<a href=#731 id=731 data-nosnippet>731</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
-<a href=#732 id=732 data-nosnippet>732</a>    <span class="kw">where
-<a href=#733 id=733 data-nosnippet>733</a>        </span>S: ser::Serializer,
-<a href=#734 id=734 data-nosnippet>734</a>    {
-<a href=#735 id=735 data-nosnippet>735</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = (<span class="kw-2">*</span><span class="self">self</span>).into() {
-<a href=#736 id=736 data-nosnippet>736</a>            serializer.serialize_bool(v)
-<a href=#737 id=737 data-nosnippet>737</a>        } <span class="kw">else </span>{
-<a href=#738 id=738 data-nosnippet>738</a>            serializer.serialize_unit()
-<a href=#739 id=739 data-nosnippet>739</a>        }
-<a href=#740 id=740 data-nosnippet>740</a>    }
-<a href=#741 id=741 data-nosnippet>741</a>}
-<a href=#742 id=742 data-nosnippet>742</a>
-<a href=#743 id=743 data-nosnippet>743</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Robj {
-<a href=#744 id=744 data-nosnippet>744</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
-<a href=#745 id=745 data-nosnippet>745</a>    <span class="kw">where
-<a href=#746 id=746 data-nosnippet>746</a>        </span>S: ser::Serializer,
-<a href=#747 id=747 data-nosnippet>747</a>    {
-<a href=#748 id=748 data-nosnippet>748</a>        <span class="kw">match </span><span class="self">self</span>.as_any() {
-<a href=#749 id=749 data-nosnippet>749</a>            Rany::Null(<span class="kw">_</span>) =&gt; serializer.serialize_unit(),
-<a href=#750 id=750 data-nosnippet>750</a>            Rany::Symbol(value) =&gt; value.serialize(serializer),
-<a href=#751 id=751 data-nosnippet>751</a>            Rany::Pairlist(value) =&gt; value.serialize(serializer),
-<a href=#752 id=752 data-nosnippet>752</a>            Rany::Function(value) =&gt; value.serialize(serializer),
-<a href=#753 id=753 data-nosnippet>753</a>            Rany::Environment(value) =&gt; value.serialize(serializer),
-<a href=#754 id=754 data-nosnippet>754</a>            Rany::Promise(value) =&gt; value.serialize(serializer),
-<a href=#755 id=755 data-nosnippet>755</a>            Rany::Language(value) =&gt; value.serialize(serializer),
-<a href=#756 id=756 data-nosnippet>756</a>            Rany::Special(value) =&gt; value.serialize(serializer),
-<a href=#757 id=757 data-nosnippet>757</a>            Rany::Builtin(value) =&gt; value.serialize(serializer),
-<a href=#758 id=758 data-nosnippet>758</a>            Rany::Rstr(value) =&gt; value.serialize(serializer),
-<a href=#759 id=759 data-nosnippet>759</a>            Rany::Logicals(value) =&gt; value.serialize(serializer),
-<a href=#760 id=760 data-nosnippet>760</a>            Rany::Integers(value) =&gt; value.serialize(serializer),
-<a href=#761 id=761 data-nosnippet>761</a>            Rany::Doubles(value) =&gt; value.serialize(serializer),
-<a href=#762 id=762 data-nosnippet>762</a>            Rany::Complexes(_complex) =&gt; serializer.serialize_unit(),
-<a href=#763 id=763 data-nosnippet>763</a>            Rany::Strings(value) =&gt; value.serialize(serializer),
-<a href=#764 id=764 data-nosnippet>764</a>            Rany::Dot(_dot) =&gt; serializer.serialize_unit(),
-<a href=#765 id=765 data-nosnippet>765</a>            Rany::Any(_any) =&gt; serializer.serialize_unit(),
-<a href=#766 id=766 data-nosnippet>766</a>            Rany::List(value) =&gt; value.serialize(serializer),
-<a href=#767 id=767 data-nosnippet>767</a>            Rany::Expressions(value) =&gt; value.serialize(serializer),
-<a href=#768 id=768 data-nosnippet>768</a>            Rany::Bytecode(_bytecode) =&gt; serializer.serialize_unit(),
-<a href=#769 id=769 data-nosnippet>769</a>            Rany::ExternalPtr(_externalptr) =&gt; serializer.serialize_unit(),
-<a href=#770 id=770 data-nosnippet>770</a>            Rany::WeakRef(_weakref) =&gt; serializer.serialize_unit(),
-<a href=#771 id=771 data-nosnippet>771</a>            Rany::Raw(value) =&gt; value.serialize(serializer),
-<a href=#772 id=772 data-nosnippet>772</a>            Rany::S4(value) =&gt; value.serialize(serializer),
-<a href=#773 id=773 data-nosnippet>773</a>            Rany::Unknown(_unknown) =&gt; serializer.serialize_unit(),
-<a href=#774 id=774 data-nosnippet>774</a>        }
-<a href=#775 id=775 data-nosnippet>775</a>    }
-<a href=#776 id=776 data-nosnippet>776</a>}
+<a href=#696 id=696 data-nosnippet>696</a>        <span class="kw">let </span>bytes = &lt;<span class="kw-2">&amp;</span>[u8]&gt;::try_from(<span class="self">self</span>.as_robj())
+<a href=#697 id=697 data-nosnippet>697</a>            .map_err(|<span class="kw">_</span>| ser::Error::custom(<span class="string">"expected a raw vector"</span>))<span class="question-mark">?</span>;
+<a href=#698 id=698 data-nosnippet>698</a>        serializer.serialize_bytes(bytes)
+<a href=#699 id=699 data-nosnippet>699</a>    }
+<a href=#700 id=700 data-nosnippet>700</a>}
+<a href=#701 id=701 data-nosnippet>701</a>
+<a href=#702 id=702 data-nosnippet>702</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Rint {
+<a href=#703 id=703 data-nosnippet>703</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
+<a href=#704 id=704 data-nosnippet>704</a>    <span class="kw">where
+<a href=#705 id=705 data-nosnippet>705</a>        </span>S: ser::Serializer,
+<a href=#706 id=706 data-nosnippet>706</a>    {
+<a href=#707 id=707 data-nosnippet>707</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = (<span class="kw-2">*</span><span class="self">self</span>).into() {
+<a href=#708 id=708 data-nosnippet>708</a>            serializer.serialize_i32(v)
+<a href=#709 id=709 data-nosnippet>709</a>        } <span class="kw">else </span>{
+<a href=#710 id=710 data-nosnippet>710</a>            serializer.serialize_unit()
+<a href=#711 id=711 data-nosnippet>711</a>        }
+<a href=#712 id=712 data-nosnippet>712</a>    }
+<a href=#713 id=713 data-nosnippet>713</a>}
+<a href=#714 id=714 data-nosnippet>714</a>
+<a href=#715 id=715 data-nosnippet>715</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Rfloat {
+<a href=#716 id=716 data-nosnippet>716</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
+<a href=#717 id=717 data-nosnippet>717</a>    <span class="kw">where
+<a href=#718 id=718 data-nosnippet>718</a>        </span>S: ser::Serializer,
+<a href=#719 id=719 data-nosnippet>719</a>    {
+<a href=#720 id=720 data-nosnippet>720</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = (<span class="kw-2">*</span><span class="self">self</span>).into() {
+<a href=#721 id=721 data-nosnippet>721</a>            serializer.serialize_f64(v)
+<a href=#722 id=722 data-nosnippet>722</a>        } <span class="kw">else </span>{
+<a href=#723 id=723 data-nosnippet>723</a>            serializer.serialize_unit()
+<a href=#724 id=724 data-nosnippet>724</a>        }
+<a href=#725 id=725 data-nosnippet>725</a>    }
+<a href=#726 id=726 data-nosnippet>726</a>}
+<a href=#727 id=727 data-nosnippet>727</a>
+<a href=#728 id=728 data-nosnippet>728</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Rbool {
+<a href=#729 id=729 data-nosnippet>729</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
+<a href=#730 id=730 data-nosnippet>730</a>    <span class="kw">where
+<a href=#731 id=731 data-nosnippet>731</a>        </span>S: ser::Serializer,
+<a href=#732 id=732 data-nosnippet>732</a>    {
+<a href=#733 id=733 data-nosnippet>733</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = (<span class="kw-2">*</span><span class="self">self</span>).into() {
+<a href=#734 id=734 data-nosnippet>734</a>            serializer.serialize_bool(v)
+<a href=#735 id=735 data-nosnippet>735</a>        } <span class="kw">else </span>{
+<a href=#736 id=736 data-nosnippet>736</a>            serializer.serialize_unit()
+<a href=#737 id=737 data-nosnippet>737</a>        }
+<a href=#738 id=738 data-nosnippet>738</a>    }
+<a href=#739 id=739 data-nosnippet>739</a>}
+<a href=#740 id=740 data-nosnippet>740</a>
+<a href=#741 id=741 data-nosnippet>741</a><span class="kw">impl </span>ser::Serialize <span class="kw">for </span>Robj {
+<a href=#742 id=742 data-nosnippet>742</a>    <span class="kw">fn </span>serialize&lt;S&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, serializer: S) -&gt; std::result::Result&lt;S::Ok, S::Error&gt;
+<a href=#743 id=743 data-nosnippet>743</a>    <span class="kw">where
+<a href=#744 id=744 data-nosnippet>744</a>        </span>S: ser::Serializer,
+<a href=#745 id=745 data-nosnippet>745</a>    {
+<a href=#746 id=746 data-nosnippet>746</a>        <span class="kw">match </span><span class="self">self</span>.as_any() {
+<a href=#747 id=747 data-nosnippet>747</a>            Rany::Null(<span class="kw">_</span>) =&gt; serializer.serialize_unit(),
+<a href=#748 id=748 data-nosnippet>748</a>            Rany::Symbol(value) =&gt; value.serialize(serializer),
+<a href=#749 id=749 data-nosnippet>749</a>            Rany::Pairlist(value) =&gt; value.serialize(serializer),
+<a href=#750 id=750 data-nosnippet>750</a>            Rany::Function(value) =&gt; value.serialize(serializer),
+<a href=#751 id=751 data-nosnippet>751</a>            Rany::Environment(value) =&gt; value.serialize(serializer),
+<a href=#752 id=752 data-nosnippet>752</a>            Rany::Promise(value) =&gt; value.serialize(serializer),
+<a href=#753 id=753 data-nosnippet>753</a>            Rany::Language(value) =&gt; value.serialize(serializer),
+<a href=#754 id=754 data-nosnippet>754</a>            Rany::Special(value) =&gt; value.serialize(serializer),
+<a href=#755 id=755 data-nosnippet>755</a>            Rany::Builtin(value) =&gt; value.serialize(serializer),
+<a href=#756 id=756 data-nosnippet>756</a>            Rany::Rstr(value) =&gt; value.serialize(serializer),
+<a href=#757 id=757 data-nosnippet>757</a>            Rany::Logicals(value) =&gt; value.serialize(serializer),
+<a href=#758 id=758 data-nosnippet>758</a>            Rany::Integers(value) =&gt; value.serialize(serializer),
+<a href=#759 id=759 data-nosnippet>759</a>            Rany::Doubles(value) =&gt; value.serialize(serializer),
+<a href=#760 id=760 data-nosnippet>760</a>            Rany::Complexes(_complex) =&gt; serializer.serialize_unit(),
+<a href=#761 id=761 data-nosnippet>761</a>            Rany::Strings(value) =&gt; value.serialize(serializer),
+<a href=#762 id=762 data-nosnippet>762</a>            Rany::Dot(_dot) =&gt; serializer.serialize_unit(),
+<a href=#763 id=763 data-nosnippet>763</a>            Rany::Any(_any) =&gt; serializer.serialize_unit(),
+<a href=#764 id=764 data-nosnippet>764</a>            Rany::List(value) =&gt; value.serialize(serializer),
+<a href=#765 id=765 data-nosnippet>765</a>            Rany::Expressions(value) =&gt; value.serialize(serializer),
+<a href=#766 id=766 data-nosnippet>766</a>            Rany::Bytecode(_bytecode) =&gt; serializer.serialize_unit(),
+<a href=#767 id=767 data-nosnippet>767</a>            Rany::ExternalPtr(_externalptr) =&gt; serializer.serialize_unit(),
+<a href=#768 id=768 data-nosnippet>768</a>            Rany::WeakRef(_weakref) =&gt; serializer.serialize_unit(),
+<a href=#769 id=769 data-nosnippet>769</a>            Rany::Raw(value) =&gt; value.serialize(serializer),
+<a href=#770 id=770 data-nosnippet>770</a>            Rany::S4(value) =&gt; value.serialize(serializer),
+<a href=#771 id=771 data-nosnippet>771</a>            Rany::Unknown(_unknown) =&gt; serializer.serialize_unit(),
+<a href=#772 id=772 data-nosnippet>772</a>        }
+<a href=#773 id=773 data-nosnippet>773</a>    }
+<a href=#774 id=774 data-nosnippet>774</a>}
 </code></pre></div></section></main></body></html>
