@@ -600,7 +600,7 @@
 <a href=#600 id=600 data-nosnippet>600</a><span class="kw">const </span>PRINTF_NO_FMT_CSTRING: <span class="kw-2">&amp;</span>[std::os::raw::c_char] = <span class="kw-2">&amp;</span>[<span class="number">37</span>, <span class="number">115</span>, <span class="number">0</span>]; <span class="comment">// same as "%s\0"
 <a href=#601 id=601 data-nosnippet>601</a></span><span class="attr">#[doc(hidden)]
 <a href=#602 id=602 data-nosnippet>602</a></span><span class="kw">pub fn </span>print_r_output&lt;T: Into&lt;Vec&lt;u8&gt;&gt;&gt;(s: T) {
-<a href=#603 id=603 data-nosnippet>603</a>    <span class="kw">let </span>cs = std::ffi::CString::new(s).expect(<span class="string">"NulError"</span>);
+<a href=#603 id=603 data-nosnippet>603</a>    <span class="kw">let </span>cs = conditions::to_c_message(String::from_utf8_lossy(<span class="kw-2">&amp;</span>s.into()));
 <a href=#604 id=604 data-nosnippet>604</a>    <span class="kw">unsafe </span>{
 <a href=#605 id=605 data-nosnippet>605</a>        extendr_ffi::Rprintf(PRINTF_NO_FMT_CSTRING.as_ptr(), cs.as_ptr());
 <a href=#606 id=606 data-nosnippet>606</a>    }
@@ -608,7 +608,7 @@
 <a href=#608 id=608 data-nosnippet>608</a>
 <a href=#609 id=609 data-nosnippet>609</a><span class="attr">#[doc(hidden)]
 <a href=#610 id=610 data-nosnippet>610</a></span><span class="kw">pub fn </span>print_r_error&lt;T: Into&lt;Vec&lt;u8&gt;&gt;&gt;(s: T) {
-<a href=#611 id=611 data-nosnippet>611</a>    <span class="kw">let </span>cs = std::ffi::CString::new(s).expect(<span class="string">"NulError"</span>);
+<a href=#611 id=611 data-nosnippet>611</a>    <span class="kw">let </span>cs = conditions::to_c_message(String::from_utf8_lossy(<span class="kw-2">&amp;</span>s.into()));
 <a href=#612 id=612 data-nosnippet>612</a>    <span class="kw">unsafe </span>{
 <a href=#613 id=613 data-nosnippet>613</a>        extendr_ffi::REprintf(PRINTF_NO_FMT_CSTRING.as_ptr(), cs.as_ptr());
 <a href=#614 id=614 data-nosnippet>614</a>    }
