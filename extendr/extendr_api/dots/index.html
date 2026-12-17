@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Use `...` from Rust"><title>extendr_api::dots - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="extendr_api" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (09a4ad6b6 2026-12-16)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module dots</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><a class="logo-container" href="../../extendr_api/index.html"><img src="https://raw.githubusercontent.com/extendr/extendr/main/extendr-logo-256.png" alt="logo"></a><h2><a href="../../extendr_api/index.html">extendr_<wbr>api</a><span class="version">0.9.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module dots</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#example" title="Example:">Example:</a></li></ul><h3><a href="#reexports">Module Items</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate extendr_<wbr>api</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">extendr_api</a></div><h1>Module <span>dots</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/extendr_api/dots.rs.html#1-275">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Use <code>...</code> from Rust</p>
+<p>This module implements the <code>...</code> for function signatures in R using
+the delayed expression API introduced in R 4.6.
+See <a href="https://cran.r-project.org/doc/manuals/r-devel/R-exts.html#Working-with-variable-bindings-1">Working with variable bindings</a>.</p>
+<p><a href="struct.Dots.html" title="struct extendr_api::dots::Dots"><code>Dots</code></a> is built upon <a href="../wrapper/environment/struct.Environment.html" title="struct extendr_api::wrapper::environment::Environment"><code>Environment</code></a>.</p>
+<p><code>Dots</code> can be iterated over using <code>.iter()</code> or extracted
+manually by index or name via <a href="struct.Dots.html#method.get" title="method extendr_api::dots::Dots::get"><code>Dots::get()</code></a>.</p>
+<p><a href="enum.Dot.html" title="enum extendr_api::dots::Dot"><code>Dot</code></a> enum represents a single element of <a href="struct.Dots.html" title="struct extendr_api::dots::Dots"><code>Dots</code></a>.
+It can either be a value, missing, a promise, or an already-evaluated expression.</p>
+<p>To extract the underlying value of a <code>Dot</code> call <a href="enum.Dot.html#method.value" title="method extendr_api::dots::Dot::value"><code>Dot::value()</code></a>.</p>
+<h3 id="example"><a class="doc-anchor" href="#example">§</a>Example:</h3>
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>extendr_api::dots::Dots;
+<span class="kw">use </span>extendr_api::prelude::<span class="kw-2">*</span>;
+<span class="kw">use </span>extendr_api::Result;
+
+<span class="attr">#[derive(Debug, Clone)]
+</span><span class="kw">pub struct </span>BulletList(Strings);
+
+<span class="kw">impl </span>TryFrom&lt;<span class="kw-2">&amp;</span>Robj&gt; <span class="kw">for </span>BulletList {
+    <span class="kw">type </span>Error = Error;
+
+    <span class="kw">fn </span>try_from(robj: <span class="kw-2">&amp;</span>Robj) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="self">Self</span>&gt; {
+        <span class="kw">if </span>!robj.inherits(<span class="string">"bullet_list"</span>) {
+            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::TypeMismatch(robj.clone()));
+        }
+        <span class="prelude-val">Ok</span>(BulletList(Strings::try_from(robj)<span class="question-mark">?</span>))
+    }
+}
+
+<span class="kw">impl </span>TryFrom&lt;Robj&gt; <span class="kw">for </span>BulletList {
+    <span class="kw">type </span>Error = Error;
+
+    <span class="kw">fn </span>try_from(robj: Robj) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="self">Self</span>&gt; {
+        <span class="self">Self</span>::try_from(<span class="kw-2">&amp;</span>robj)
+    }
+}
+
+<span class="kw">impl </span>From&lt;BulletList&gt; <span class="kw">for </span>Robj {
+    <span class="kw">fn </span>from(x: BulletList) -&gt; <span class="self">Self </span>{
+        x.<span class="number">0</span>.into()
+    }
+}
+
+<span class="doccomment">/// @export
+</span><span class="attr">#[extendr]
+</span><span class="kw">fn </span>bullet_list(items: Dots) -&gt; <span class="prelude-ty">Result</span>&lt;BulletList&gt; {
+    <span class="kw">let </span>items = items
+        .into_iter()
+        .map(|dot| <span class="kw">match </span>dot.value()<span class="question-mark">? </span>{
+            <span class="prelude-val">Some</span>(value) =&gt; Rstr::try_from(value),
+            <span class="prelude-val">None </span>=&gt; <span class="prelude-val">Ok</span>(Rstr::na()),
+        })
+        .collect::&lt;<span class="prelude-ty">Result</span>&lt;Vec&lt;Rstr&gt;&gt;&gt;()<span class="question-mark">?</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>items = Strings::from_values(items);
+    items.set_class([<span class="string">"bullet_list"</span>])<span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(BulletList(items))
+}
+
+<span class="doccomment">/// @export
+</span><span class="attr">#[extendr(invisible, r_name = <span class="string">"print.bullet_list"</span>)]
+</span><span class="kw">fn </span>print_bullet_list(x: BulletList, dots: Dots) -&gt; <span class="prelude-ty">Result</span>&lt;BulletList&gt; {
+    <span class="kw">let </span>width = <span class="kw">match </span>dots.get(<span class="string">"width"</span>) {
+        <span class="prelude-val">Some</span>(dot) =&gt; dot.value()<span class="question-mark">?</span>.map(|w| usize::try_from(<span class="kw-2">&amp;</span>w)).transpose()<span class="question-mark">?</span>,
+        <span class="prelude-val">None </span>=&gt; <span class="prelude-val">None</span>,
+    };
+    <span class="kw">let </span>symbol = <span class="kw">match </span>dots.get(<span class="string">"symbol"</span>) {
+        <span class="prelude-val">Some</span>(dot) =&gt; dot.value()<span class="question-mark">?</span>.map(String::try_from).transpose()<span class="question-mark">?</span>,
+        <span class="prelude-val">None </span>=&gt; <span class="prelude-val">None</span>,
+    }
+    .unwrap_or_else(|| <span class="string">"•"</span>.to_string());
+
+    <span class="kw">for </span>item <span class="kw">in </span>x.<span class="number">0</span>.iter() {
+        <span class="kw">let </span>text: String = <span class="kw">if </span>item.is_na() {
+            <span class="string">"NA"</span>.to_string()
+        } <span class="kw">else </span>{
+            <span class="kw">match </span>width {
+                <span class="prelude-val">Some</span>(width) =&gt; item.as_str().chars().take(width).collect(),
+                <span class="prelude-val">None </span>=&gt; item.as_str().to_string(),
+            }
+        };
+        <span class="macro">rprintln!</span>(<span class="string">"{symbol} {text}"</span>);
+    }
+    <span class="prelude-val">Ok</span>(x)
+}</code></pre></div></div></details><h2 id="reexports" class="section-header">Re-exports<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.Eval"><code>use crate::robj::<a class="trait" href="../robj/trait.Eval.html" title="trait extendr_api::robj::Eval">Eval</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.Environment"><code>use crate::<a class="struct" href="../wrapper/environment/struct.Environment.html" title="struct extendr_api::wrapper::environment::Environment">Environment</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.Error"><code>use crate::<a class="enum" href="../error/enum.Error.html" title="enum extendr_api::error::Error">Error</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.GetSexp"><code>use crate::<a class="trait" href="../robj/trait.GetSexp.html" title="trait extendr_api::robj::GetSexp">GetSexp</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.Result"><code>use crate::<a class="type" href="../error/type.Result.html" title="type extendr_api::error::Result">Result</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.Robj"><code>use crate::<a class="struct" href="../robj/struct.Robj.html" title="struct extendr_api::robj::Robj">Robj</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.Strings"><code>use crate::<a class="struct" href="../wrapper/strings/struct.Strings.html" title="struct extendr_api::wrapper::strings::Strings">Strings</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.Symbol"><code>use crate::<a class="struct" href="../wrapper/symbol/struct.Symbol.html" title="struct extendr_api::wrapper::symbol::Symbol">Symbol</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.R_DotType_t"><code>use extendr_ffi::dots::<a class="enum" href="../../extendr_ffi/dots/enum.R_DotType_t.html" title="enum extendr_ffi::dots::R_DotType_t">R_DotType_t</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt><dt id="reexport.c_int"><code>use std::os::raw::<a class="type" href="https://doc.rust-lang.org/nightly/std/os/raw/type.c_int.html" title="type std::os::raw::c_int">c_int</a>;</code><span title="Restricted Visibility">&nbsp;🔒</span> </dt></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Dots.html" title="struct extendr_api::dots::Dots">Dots</a></dt><dd>Represents <code>...</code> as a struct.</dd><dt><a class="struct" href="struct.DotsIter.html" title="struct extendr_api::dots::DotsIter">Dots<wbr>Iter</a></dt></dl><h2 id="enums" class="section-header">Enums<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Dot.html" title="enum extendr_api::dots::Dot">Dot</a></dt></dl><h2 id="traits" class="section-header">Traits<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.DotsIndex.html" title="trait extendr_api::dots::DotsIndex">Dots<wbr>Index</a></dt></dl></section></div></main></body></html>

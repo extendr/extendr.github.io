@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["R_DotType_t"],"fn":["R_DotDelayedEnvironment","R_DotDelayedExpression","R_DotForcedExpression","R_DotsElt","R_DotsExist","R_DotsLength","R_DotsNames","R_GetDotType","R_findDotsEnv"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Dot"],"struct":["Dots","DotsIter"],"trait":["DotsIndex"]};
